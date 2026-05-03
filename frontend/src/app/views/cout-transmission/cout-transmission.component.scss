@@ -1,0 +1,262 @@
+// src/app/views/cout-transmission/cout-transmission.component.scss
+$blue:    #2563eb;
+$blue-d:  #1d4ed8;
+$success: #16a34a;
+$danger:  #dc2626;
+$warning: #d97706;
+$text:    #111827;
+$muted:   #6b7280;
+$border:  #e5e7eb;
+$bg:      #f9fafb;
+$white:   #ffffff;
+$r:       10px;
+$shadow:    0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+$shadow-lg: 0 8px 32px rgba(0,0,0,.16);
+
+// ── Page ──────────────────────────────────────────────────────────────────────
+.ct-page {
+  padding: 28px 32px;
+  min-height: 100vh;
+  background: $bg;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: $text;
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+.ct-toast {
+  position: fixed; top: 20px; right: 24px; z-index: 99999;
+  display: flex; align-items: flex-start; gap: 12px;
+  min-width: 280px; max-width: 400px;
+  padding: 14px 16px; border-radius: $r;
+  background: $white; box-shadow: $shadow-lg; border-left: 4px solid $blue;
+  animation: ctSlide .25s ease;
+
+  &--success { border-color: $success; .ct-toast__icon { color: $success; } }
+  &--error   { border-color: $danger;  .ct-toast__icon { color: $danger; } }
+  &--warning { border-color: $warning; .ct-toast__icon { color: $warning; } }
+}
+.ct-toast__icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+.ct-toast__body {
+  flex: 1; display: flex; flex-direction: column; gap: 2px;
+  strong { font-size: 13px; font-weight: 700; color: $text; }
+  span   { font-size: 12px; color: $muted; }
+}
+.ct-toast__close {
+  background: none; border: none; cursor: pointer; color: $muted; font-size: 12px;
+  &:hover { color: $danger; }
+}
+@keyframes ctSlide {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+.ct-header {
+  display: flex; align-items: center; margin-bottom: 24px;
+  &__left  { display: flex; align-items: center; gap: 14px; }
+  &__icon  { font-size: 36px; }
+  &__title { margin: 0; font-size: 22px; font-weight: 700; }
+  &__sub   { margin: 2px 0 0; font-size: 13px; color: $muted; }
+}
+
+// ── Loading bar ───────────────────────────────────────────────────────────────
+.ct-loading-bar {
+  height: 3px; background: $border; border-radius: 2px;
+  overflow: hidden; margin-bottom: 12px;
+  &__fill { height: 100%; background: $blue; animation: ctBar 1.4s ease infinite; }
+}
+@keyframes ctBar {
+  0%   { transform: translateX(-100%) scaleX(.3); }
+  50%  { transform: translateX(0%)    scaleX(.8); }
+  100% { transform: translateX(100%)  scaleX(.3); }
+}
+
+// ── Table card ────────────────────────────────────────────────────────────────
+.ct-card {
+  background: $white; border-radius: $r; box-shadow: $shadow; overflow: hidden;
+
+  &__header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid $border;
+    h3 { margin: 0; font-size: 15px; font-weight: 700; color: $text; }
+  }
+  &__count { font-size: 13px; color: $muted; }
+}
+
+.ct-table-wrapper { overflow-x: auto; }
+
+.ct-table {
+  width: 100%; border-collapse: collapse; font-size: 14px;
+
+  thead tr { background: $bg; border-bottom: 2px solid $border; }
+  th {
+    padding: 12px 16px; text-align: left;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .06em; color: $muted;
+    white-space: nowrap;
+  }
+  td { padding: 16px; border-bottom: 1px solid $border; vertical-align: middle; }
+  &__actions { text-align: right; }
+
+  .ct-row {
+    transition: background .15s;
+    &:hover { background: #f0f7ff; }
+    &:last-child td { border-bottom: none; }
+  }
+}
+
+// ── Name cell ─────────────────────────────────────────────────────────────────
+.ct-name {
+  display: flex; align-items: center; gap: 10px; font-weight: 600;
+  &__dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #d1d5db; flex-shrink: 0; transition: background .2s;
+    &--set { background: $success; box-shadow: 0 0 0 3px rgba($success,.2); }
+  }
+}
+
+// ── Price & Duration ──────────────────────────────────────────────────────────
+.ct-price {
+  font-size: 15px; font-weight: 700; color: $text;
+  &__unit { font-size: 12px; font-weight: 400; color: $muted; margin-left: 3px; }
+  &--empty { color: #d1d5db; font-weight: 400; font-size: 15px; }
+}
+
+.ct-duration {
+  font-size: 14px; font-weight: 600; color: $blue;
+}
+
+// ── Badge ─────────────────────────────────────────────────────────────────────
+.ct-badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+  &--set   { background: #dcfce7; color: $success; }
+  &--unset { background: #fef9c3; color: $warning; }
+}
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+.ct-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: 1.5px solid transparent; transition: all .18s;
+
+  &--primary {
+    background: $blue; color: $white; border-color: $blue;
+    &:hover:not(:disabled) { background: $blue-d; }
+  }
+  &--ghost {
+    background: transparent; color: $muted; border-color: $border;
+    &:hover { background: $bg; color: $text; }
+  }
+  &--calc {
+    background: #eff6ff; color: $blue; border-color: #bfdbfe;
+    &:hover { background: #dbeafe; }
+  }
+  &:disabled { opacity: .55; cursor: not-allowed; }
+}
+
+// ── Empty ─────────────────────────────────────────────────────────────────────
+.ct-empty {
+  text-align: center; padding: 48px 20px !important; color: $muted;
+  &__icon { font-size: 36px; opacity: .35; margin-bottom: 10px; }
+  &__sub  { font-size: 12px; margin-top: 4px; }
+}
+
+// ── Overlay + Modal ───────────────────────────────────────────────────────────
+.ct-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  z-index: 10500; display: flex; align-items: center; justify-content: center;
+  animation: ctFade .2s ease;
+}
+@keyframes ctFade { from { opacity: 0; } to { opacity: 1; } }
+
+.ct-modal {
+  background: $white; border-radius: 16px; width: 480px; max-width: 95vw;
+  box-shadow: $shadow-lg; animation: ctUp .25s ease; overflow: hidden;
+
+  &__header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #1e40af, #2563eb);
+    color: $white;
+  }
+  &__title { display: flex; align-items: center; gap: 12px; }
+  &__icon  { font-size: 28px; }
+  &__name  { font-size: 16px; font-weight: 700; }
+  &__sub   { font-size: 12px; opacity: .8; margin-top: 2px; }
+  &__close {
+    background: rgba(255,255,255,.15); border: none; cursor: pointer;
+    color: $white; font-size: 14px; border-radius: 6px; padding: 4px 8px;
+    &:hover { background: rgba(255,255,255,.25); }
+  }
+  &__body   { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+  &__footer {
+    display: flex; justify-content: flex-end; gap: 10px;
+    padding: 16px 24px; border-top: 1px solid $border; background: $bg;
+  }
+}
+@keyframes ctUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── Form fields ───────────────────────────────────────────────────────────────
+.ct-field {
+  display: flex; flex-direction: column; gap: 6px;
+
+  &__label { font-size: 13px; font-weight: 600; color: $text; }
+  &__hint  { font-size: 11px; color: $muted; margin: 0;
+    &--info { color: $blue; } }
+  &__input-wrap { position: relative; display: flex; align-items: center; }
+  &__input {
+    width: 100%; padding: 11px 52px 11px 14px;
+    border: 1.5px solid $border; border-radius: 8px;
+    font-size: 16px; font-weight: 600; color: $text;
+    background: $white; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    &:focus { border-color: $blue; box-shadow: 0 0 0 3px rgba($blue,.12); }
+    &::placeholder { color: #d1d5db; font-weight: 400; }
+  }
+  &__unit {
+    position: absolute; right: 14px;
+    font-size: 12px; font-weight: 600; color: $muted; pointer-events: none;
+  }
+  &--result {
+    background: #f0f7ff; border-radius: 10px; padding: 16px;
+    border: 1px solid #bfdbfe;
+  }
+}
+.ct-req { color: $danger; margin-left: 2px; }
+
+// ── Result display ────────────────────────────────────────────────────────────
+.ct-result {
+  display: flex; align-items: center; gap: 12px; margin-top: 4px; flex-wrap: wrap;
+  &__formula { display: flex; align-items: center; gap: 8px; }
+  &__val { font-size: 20px; font-weight: 700; color: $blue; min-width: 30px; text-align: center; }
+  &__op  { font-size: 18px; color: $muted; }
+  &__total {
+    display: flex; align-items: baseline; gap: 4px;
+    margin-left: auto;
+  }
+  &__amount { font-size: 32px; font-weight: 800; color: $success; }
+  &__unit   { font-size: 14px; font-weight: 500; color: $muted; }
+}
+
+// ── Spinner ───────────────────────────────────────────────────────────────────
+.ct-spinner {
+  width: 13px; height: 13px;
+  border: 2px solid rgba(255,255,255,.4);
+  border-top-color: $white;
+  border-radius: 50%;
+  animation: ctSpin .7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes ctSpin { to { transform: rotate(360deg); } }
+
+// ── Responsive ───────────────────────────────────────────────────────────────
+@media (max-width: 768px) {
+  .ct-page   { padding: 16px; }
+  .ct-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .ct-result { flex-direction: column; align-items: flex-start; gap: 8px;
+    &__total { margin-left: 0; } }
+}

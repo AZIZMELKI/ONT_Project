@@ -1,0 +1,190 @@
+<!-- src/app/views/cout-transmission/cout-transmission.component.html -->
+<div class="ct-page">
+
+  <!-- Toast -->
+  <div class="ct-toast" *ngIf="toast" [class]="'ct-toast--' + toast.type">
+    <span class="ct-toast__icon">
+      <span *ngIf="toast.type === 'success'">✔</span>
+      <span *ngIf="toast.type === 'error'">✖</span>
+      <span *ngIf="toast.type === 'warning'">⚠</span>
+    </span>
+    <div class="ct-toast__body">
+      <strong>{{ toast.title }}</strong>
+      <span>{{ toast.message }}</span>
+    </div>
+    <button class="ct-toast__close" (click)="dismissToast()">✖</button>
+  </div>
+
+  <!-- Header -->
+  <div class="ct-header">
+    <div class="ct-header__left">
+      <div class="ct-header__icon">💰</div>
+      <div>
+        <h1 class="ct-header__title">Coût des Transmissions</h1>
+        <p class="ct-header__sub">Définir le prix par minute pour chaque type de transmission</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading bar -->
+  <div class="ct-loading-bar" *ngIf="isLoading">
+    <div class="ct-loading-bar__fill"></div>
+  </div>
+
+  <!-- Table -->
+  <div class="ct-card">
+    <div class="ct-card__header">
+      <h3>Liste des transmissions</h3>
+      <span class="ct-card__count">{{ prixRows.length }} transmission(s)</span>
+    </div>
+
+    <div class="ct-table-wrapper">
+      <table class="ct-table">
+        <thead>
+          <tr>
+            <th>Transmission</th>
+            <th>Coût total (DT)</th>
+            <th>Durée (min)</th>
+            <th>Statut</th>
+            <th class="ct-table__actions">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- ✅ openModal(row) — on passe la ligne complète -->
+          <tr *ngFor="let row of prixRows; trackBy: trackByRowId" class="ct-row">
+
+            <td>
+              <div class="ct-name">
+                <span class="ct-name__dot" [class.ct-name__dot--set]="row.id > 0"></span>
+                <span class="ct-name__text">{{ row.transmissionNom }}</span>
+              </div>
+            </td>
+
+            <td>
+              <span *ngIf="row.id > 0" class="ct-price">
+                {{ row.cout | number:'1.0-2' }}
+                <span class="ct-price__unit">DT</span>
+              </span>
+              <span *ngIf="row.id === 0" class="ct-price ct-price--empty">—</span>
+            </td>
+
+            <td>
+              <span *ngIf="row.id > 0" class="ct-duration">{{ row.duree }} min</span>
+              <span *ngIf="row.id === 0" class="ct-price ct-price--empty">—</span>
+            </td>
+
+            <td>
+              <span class="ct-badge"
+                    [class.ct-badge--set]="row.id > 0"
+                    [class.ct-badge--unset]="row.id === 0">
+                {{ row.id > 0 ? '✔ Défini' : '⏳ Non défini' }}
+              </span>
+            </td>
+
+            <td>
+              <!-- ✅ on passe row directement (PrixRow contient tout ce qu'il faut) -->
+              <button class="ct-btn ct-btn--calc" (click)="openModal(row)">
+                {{ row.id > 0 ? '✏️ Modifier' : '➕ Définir' }}
+              </button>
+            </td>
+
+          </tr>
+          <tr *ngIf="prixRows.length === 0 && !isLoading">
+            <td colspan="5" class="ct-empty">
+              <div class="ct-empty__icon">📭</div>
+              <div>Aucune transmission disponible</div>
+              <div class="ct-empty__sub">Veuillez d'abord créer des transmissions</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ MODAL (hors container pour z-index correct) ═══ -->
+<div class="ct-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="ct-modal" (click)="$event.stopPropagation()">
+
+    <div class="ct-modal__header">
+      <div class="ct-modal__title">
+        <span class="ct-modal__icon">💰</span>
+        <div>
+          <div class="ct-modal__name">{{ modalTrans?.nomTrans }}</div>
+          <div class="ct-modal__sub">Définir le coût de transmission</div>
+        </div>
+      </div>
+      <button class="ct-modal__close" (click)="closeModal()">✖</button>
+    </div>
+
+    <div class="ct-modal__body">
+
+      <!-- Champ 1 : Prix unitaire -->
+      <div class="ct-field">
+        <label for="fCout" class="ct-field__label">
+          Prix unitaire (DT / minute) <span class="ct-req">*</span>
+        </label>
+        <div class="ct-field__input-wrap">
+          <input id="fCout" name="fCout"
+            type="number" min="1" step="1"
+            class="ct-field__input"
+            [(ngModel)]="inputCout"
+            (ngModelChange)="recalculate()"
+            placeholder="Ex : 20" />
+          <span class="ct-field__unit">DT/min</span>
+        </div>
+        <p class="ct-field__hint">Prix pour une minute de transmission</p>
+      </div>
+
+      <!-- Champ 2 : Minutes -->
+      <div class="ct-field">
+        <label for="fMin" class="ct-field__label">
+          Durée (minutes) <span class="ct-req">*</span>
+        </label>
+        <div class="ct-field__input-wrap">
+          <input id="fMin" name="fMin"
+            type="number" min="1" step="1"
+            class="ct-field__input"
+            [(ngModel)]="inputMinutes"
+            (ngModelChange)="recalculate()"
+            placeholder="Ex : 30" />
+          <span class="ct-field__unit">min</span>
+        </div>
+        <p class="ct-field__hint">Nombre de minutes à facturer</p>
+      </div>
+
+      <!-- Champ 3 : Total calculé -->
+      <div class="ct-field ct-field--result">
+        <label class="ct-field__label">Total calculé</label>
+        <div class="ct-result">
+          <div class="ct-result__formula">
+            <span class="ct-result__val">{{ inputCout || 0 }}</span>
+            <span class="ct-result__op">×</span>
+            <span class="ct-result__val">{{ inputMinutes || 0 }}</span>
+            <span class="ct-result__op">=</span>
+          </div>
+          <div class="ct-result__total">
+            <span class="ct-result__amount">{{ calculatedTotal | number:'1.0-2' }}</span>
+            <span class="ct-result__unit">DT</span>
+          </div>
+        </div>
+        <p class="ct-field__hint ct-field__hint--info">
+          💡 Ce montant sera enregistré comme coût total
+        </p>
+      </div>
+
+    </div>
+
+    <div class="ct-modal__footer">
+      <button class="ct-btn ct-btn--ghost" (click)="closeModal()" [disabled]="isLoading">
+        Annuler
+      </button>
+      <button class="ct-btn ct-btn--primary" (click)="saveModal()" [disabled]="isLoading">
+        <span *ngIf="isLoading" class="ct-spinner"></span>
+        {{ isLoading ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
+    </div>
+
+  </div>
+</div>

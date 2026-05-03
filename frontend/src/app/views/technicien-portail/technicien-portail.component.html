@@ -1,0 +1,293 @@
+<div class="tp-container">
+
+  <!-- Toast -->
+  <div class="tp-toast-wrap" *ngIf="toast" [class]="'tp-toast tp-toast--' + toast.type">
+    <div class="tp-toast__icon">
+      <span *ngIf="toast.type==='success'">✔</span>
+      <span *ngIf="toast.type==='error'">✖</span>
+      <span *ngIf="toast.type==='warning'">⚠</span>
+    </div>
+    <div class="tp-toast__body">
+      <strong>{{ toast.title }}</strong>
+      <span>{{ toast.message }}</span>
+    </div>
+    <button class="tp-toast__close" (click)="dismissToast()">✖</button>
+  </div>
+
+  <!-- Header -->
+  <header class="tp-header">
+    <div class="tp-header__left">
+      <div class="tp-logo">🔧</div>
+      <div>
+        <h1>ONT — Portail Technicien</h1>
+        <p>Bonjour, {{ technicienNom }}</p>
+      </div>
+    </div>
+    <button class="tp-logout" (click)="logout()">🚪 Déconnexion</button>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tp-tabs">
+    <button [class.active]="activeTab==='affectations'"
+      (click)="activeTab='affectations'">
+      📋 Mes Affectations
+      <span class="tp-badge">{{ affectations.length }}</span>
+    </button>
+    <button [class.active]="activeTab==='missions'"
+      (click)="activeTab='missions'">
+      🚀 Mes Missions
+      <span class="tp-badge">{{ missions.length }}</span>
+    </button>
+  </nav>
+
+  <!-- Loading -->
+  <div class="tp-loading" *ngIf="isLoading">
+    <div class="tp-loading__bar"></div>
+  </div>
+
+  <div class="tp-content">
+
+    <!-- ══ AFFECTATIONS ══ -->
+    <div *ngIf="activeTab === 'affectations'">
+      <h2 class="tp-section-title">📋 Réservations qui vous sont affectées</h2>
+
+      <div *ngIf="affectations.length === 0 && !isLoading" class="tp-empty">
+        <span>📭</span>
+        <p>Aucune affectation pour le moment</p>
+      </div>
+
+      <div class="tp-grid">
+        <div *ngFor="let aff of affectations; trackBy: trackById" class="tp-card">
+
+          <div class="tp-card__header">
+            <div>
+              <span class="tp-card__ref">{{ aff.reservationReference }}</span>
+              <span class="tp-card__client">{{ aff.clientNom }}</span>
+            </div>
+            <span class="tp-badge-status"
+              [class.tp-badge-status--done]="hasMission(aff.reservationId)">
+              {{ hasMission(aff.reservationId) ? '🚀 Mission lancée' : '⏳ En attente' }}
+            </span>
+          </div>
+
+          <div class="tp-card__body">
+            <div class="tp-info">
+              <span class="tp-info__label">📅 Date :</span>
+              <span>{{ formatDate(aff.dateReservation) }}</span>
+            </div>
+            <div class="tp-info">
+              <span class="tp-info__label">⏰ Heure :</span>
+              <span>{{ aff.heureReservation }}</span>
+            </div>
+            <div class="tp-info">
+              <span class="tp-info__label">🛰️ Service :</span>
+              <span>{{ aff.transmissionNom }}</span>
+            </div>
+            <div class="tp-info">
+              <span class="tp-info__label">📍 Destination :</span>
+              <span>{{ aff.destination }}</span>
+            </div>
+            <div class="tp-info">
+              <span class="tp-info__label">📡 SNG :</span>
+              <span>{{ aff.sng }}</span>
+            </div>
+            <div class="tp-info">
+              <span class="tp-info__label">💰 Coût :</span>
+              <span>{{ aff.coutTotal | number:'1.0-2' }} DT</span>
+            </div>
+          </div>
+
+          <div class="tp-card__footer">
+            <ng-container *ngIf="!hasMission(aff.reservationId)">
+              <button class="tp-btn tp-btn--launch"
+                (click)="openCreateMission(aff)">
+                🚀 Lancer la mission
+              </button>
+            </ng-container>
+            <ng-container *ngIf="hasMission(aff.reservationId)">
+              <button class="tp-btn tp-btn--edit"
+                (click)="openEditMission(getMissionForReservation(aff.reservationId)!)">
+                ✏️ Modifier mission
+              </button>
+              <ng-container *ngIf="getMissionForReservation(aff.reservationId)?.etat === 0">
+                <button class="tp-btn tp-btn--done"
+                  (click)="askTerminer(getMissionForReservation(aff.reservationId)!)">
+                  ✅ Terminer
+                </button>
+              </ng-container>
+            </ng-container>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MISSIONS ══ -->
+    <div *ngIf="activeTab === 'missions'">
+      <h2 class="tp-section-title">🚀 Mes Missions</h2>
+
+      <div *ngIf="missions.length === 0 && !isLoading" class="tp-empty">
+        <span>🗂️</span>
+        <p>Aucune mission lancée</p>
+      </div>
+
+      <div class="tp-grid">
+        <div *ngFor="let m of missions; trackBy: trackById" class="tp-card">
+
+          <div class="tp-card__header">
+            <div>
+              <span class="tp-card__ref">{{ m.client }}</span>
+              <span class="tp-card__client">{{ m.destination }}</span>
+            </div>
+            <span [class]="'tp-etat ' + getEtatClass(m.etat || 0)">
+              {{ getEtatLabel(m.etat || 0) }}
+            </span>
+          </div>
+
+          <div class="tp-card__body">
+            <div class="tp-info">
+              <span class="tp-info__label">🛰️ Transmission :</span>
+              <span>{{ m.transmission }}</span>
+            </div>
+            <div class="tp-info">
+              <span class="tp-info__label">📡 SNG :</span>
+              <span>{{ m.sng }}</span>
+            </div>
+            <div class="tp-info">
+              <span class="tp-info__label">📅 Début :</span>
+              <span>{{ m.dateDeb }} à {{ m.heureDeb }}</span>
+            </div>
+            <div class="tp-info">
+              <span class="tp-info__label">📅 Fin :</span>
+              <span>{{ m.dateFin }} à {{ m.heureFin }}</span>
+            </div>
+            <div class="tp-info">
+              <span class="tp-info__label">📏 Distance :</span>
+              <span>{{ m.distance }} km</span>
+            </div>
+            <div class="tp-info">
+              <span class="tp-info__label">💰 Coût :</span>
+              <span>{{ m.cout | number }} DT</span>
+            </div>
+            <div class="tp-info" *ngIf="m.description">
+              <span class="tp-info__label">📝 Description :</span>
+              <span>{{ m.description }}</span>
+            </div>
+          </div>
+
+          <div class="tp-card__footer" *ngIf="m.etat === 0">
+            <button class="tp-btn tp-btn--edit" (click)="openEditMission(m)">✏️ Modifier</button>
+            <button class="tp-btn tp-btn--done" (click)="askTerminer(m)">✅ Terminer</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal Mission Form -->
+<div class="tp-overlay" *ngIf="showMissionForm" (click)="cancelForm()">
+  <div class="tp-modal" (click)="$event.stopPropagation()">
+    <div class="tp-modal__header">
+      <span>{{ editingMissionId ? '✏️ Modifier' : '🚀 Lancer' }} la mission</span>
+      <button (click)="cancelForm()">✖</button>
+    </div>
+
+    <div class="tp-modal__body">
+
+      <!-- Infos pré-remplies (lecture seule) -->
+      <div class="tp-section-label">📋 Informations réservation</div>
+      <div class="tp-readonly-grid">
+        <div class="tp-readonly-item">
+          <label>Client</label>
+          <span>{{ missionForm.client }}</span>
+        </div>
+        <div class="tp-readonly-item">
+          <label>Service</label>
+          <span>{{ missionForm.transmission }}</span>
+        </div>
+        <div class="tp-readonly-item">
+          <label>Destination</label>
+          <span>{{ missionForm.destination }}</span>
+        </div>
+        <div class="tp-readonly-item">
+          <label>SNG</label>
+          <span>{{ missionForm.sng }}</span>
+        </div>
+      </div>
+
+      <!-- Champs à remplir par le technicien -->
+      <div class="tp-section-label">🔧 Détails de la mission</div>
+      <div class="tp-form-grid">
+        <div class="tp-field">
+          <label>Date début <span class="req">*</span></label>
+          <input type="date" [(ngModel)]="missionForm.dateDeb" />
+        </div>
+        <div class="tp-field">
+          <label>Heure début <span class="req">*</span></label>
+          <input type="time" [(ngModel)]="missionForm.heureDeb" />
+        </div>
+        <div class="tp-field">
+          <label>Date fin <span class="req">*</span></label>
+          <input type="date" [(ngModel)]="missionForm.dateFin" />
+        </div>
+        <div class="tp-field">
+          <label>Heure fin <span class="req">*</span></label>
+          <input type="time" [(ngModel)]="missionForm.heureFin" />
+        </div>
+        <div class="tp-field">
+          <label>Distance (km)</label>
+          <input type="number" [(ngModel)]="missionForm.distance" min="0" />
+        </div>
+        <div class="tp-field">
+          <label>Nbr terminaux</label>
+          <input type="number" [(ngModel)]="missionForm.nbrTerm" min="1" />
+        </div>
+        <div class="tp-field tp-field--full">
+          <label>Description <span class="req">*</span></label>
+          <textarea [(ngModel)]="missionForm.description" rows="3"
+            placeholder="Décrivez la mission…"></textarea>
+        </div>
+        <div class="tp-field">
+          <label>Date totale</label>
+          <input type="text" [(ngModel)]="missionForm.totDate"
+            placeholder="Ex : 2026-04-27" />
+        </div>
+        <div class="tp-field">
+          <label>Coût (DT)</label>
+          <input type="number" [(ngModel)]="missionForm.cout" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="tp-modal__footer">
+      <button class="tp-btn tp-btn--secondary"
+        (click)="cancelForm()" [disabled]="isLoading">Annuler</button>
+      <button class="tp-btn tp-btn--launch"
+        (click)="saveMission()" [disabled]="isLoading">
+        {{ isLoading ? 'Enregistrement…' : (editingMissionId ? 'Mettre à jour' : '🚀 Lancer') }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Confirm Terminer -->
+<div class="tp-overlay" *ngIf="confirmTerminer" (click)="confirmTerminer = null">
+  <div class="tp-modal tp-modal--sm" (click)="$event.stopPropagation()">
+    <div class="tp-modal__header tp-modal__header--success">
+      <span>✅ Terminer la mission</span>
+    </div>
+    <div class="tp-modal__body">
+      <p>Confirmer la clôture de la mission :</p>
+      <p><strong>{{ confirmTerminer.label }}</strong></p>
+    </div>
+    <div class="tp-modal__footer">
+      <button class="tp-btn tp-btn--secondary"
+        (click)="confirmTerminer = null">Annuler</button>
+      <button class="tp-btn tp-btn--done"
+        (click)="confirmTerminerAction()">✅ Confirmer</button>
+    </div>
+  </div>
+</div>

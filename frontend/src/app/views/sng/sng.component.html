@@ -1,0 +1,228 @@
+<!-- src/app/views/sng/sng.component.html -->
+<div class="sng-page">
+
+  <!-- ── Toast ─────────────────────────────────────── -->
+  <div class="toast-wrap" *ngIf="toast" [class]="'toast toast--' + toast.type">
+    <div class="toast__icon">
+      <span *ngIf="toast.type === 'success'">✔</span>
+      <span *ngIf="toast.type === 'error'">✖</span>
+      <span *ngIf="toast.type === 'warning'">⚠</span>
+    </div>
+    <div class="toast__body">
+      <strong>{{ toast.title }}</strong>
+      <span>{{ toast.message }}</span>
+    </div>
+    <button class="toast__close" (click)="dismissToast()">✖</button>
+  </div>
+
+  <!-- ── Header ────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="page-header__left">
+      <div class="page-header__icon">🚚</div>
+      <div>
+        <h1 class="page-header__title">Gestion des SNG</h1>
+        <p class="page-header__sub">Camions de régie mobile</p>
+      </div>
+    </div>
+    <button class="btn btn--primary" (click)="openAddForm()">
+      <span class="btn__icon">＋</span> Ajouter un SNG
+    </button>
+  </div>
+
+  <!-- ── Stat Cards ─────────────────────────────────── -->
+  <div class="stat-grid">
+    <div class="stat-card stat-card--neutral">
+      <div class="stat-card__value">{{ stats.total }}</div>
+      <div class="stat-card__label">Total</div>
+      <div class="stat-card__bar" style="width:100%"></div>
+    </div>
+    <div class="stat-card stat-card--success">
+      <div class="stat-card__value">{{ stats.disponibles }}</div>
+      <div class="stat-card__label">Disponibles</div>
+      <div class="stat-card__bar"
+        [style.width.%]="stats.total ? (stats.disponibles / stats.total) * 100 : 0"></div>
+    </div>
+    <div class="stat-card stat-card--danger">
+      <div class="stat-card__value">{{ stats.nonDisponibles }}</div>
+      <div class="stat-card__label">Non disponibles</div>
+      <div class="stat-card__bar"
+        [style.width.%]="stats.total ? (stats.nonDisponibles / stats.total) * 100 : 0"></div>
+    </div>
+  </div>
+
+  <!-- ── Filters ────────────────────────────────────── -->
+  <div class="toolbar">
+    <div class="search-box">
+      <span class="search-box__icon">🔍</span>
+      <input
+        id="searchInput"
+        name="searchInput"
+        type="text"
+        class="search-box__input"
+        placeholder="Code, marque, matricule, département…"
+        [(ngModel)]="searchTerm"
+        (input)="filterSngs()" />
+      <button *ngIf="searchTerm" class="search-box__clear" (click)="searchTerm=''; filterSngs()">✖</button>
+    </div>
+    <select
+      id="filterDispo"
+      name="filterDispo"
+      class="select"
+      [(ngModel)]="filterDisponible"
+      (change)="filterSngs()">
+      <option value="">Tous les SNG</option>
+      <option value="disponible">Disponibles</option>
+      <option value="nonDisponible">Non disponibles</option>
+    </select>
+  </div>
+
+  <!-- ── Loading bar ────────────────────────────────── -->
+  <div class="loading-bar" *ngIf="isLoading">
+    <div class="loading-bar__fill"></div>
+  </div>
+
+  <!-- ── Table ──────────────────────────────────────── -->
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code SNG</th>
+          <th>Marque</th>
+          <th>Matricule</th>
+          <th>Département</th>
+          <th>Disponibilité</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let sng of filteredSngs; trackBy: trackById" class="table-row">
+          <td><span class="code-badge">{{ sng.sng }}</span></td>
+          <td>{{ sng.marque }}</td>
+          <td class="mono">{{ sng.matricule }}</td>
+          <td>{{ sng.departementCode }}</td>
+          <td>
+            <button
+              class="dispo-pill"
+              [class.dispo-pill--on]="sng.disponible"
+              [class.dispo-pill--off]="!sng.disponible"
+              (click)="toggleDisponibilite(sng)"
+              [title]="sng.disponible ? 'Cliquer pour marquer non disponible' : 'Cliquer pour marquer disponible'">
+              <span class="dispo-pill__dot"></span>
+              {{ sng.disponible ? 'Disponible' : 'Non disponible' }}
+            </button>
+          </td>
+          <td>
+            <div class="action-group">
+              <button class="icon-btn icon-btn--edit" (click)="openEditForm(sng)" title="Modifier">✏️</button>
+              <button class="icon-btn icon-btn--delete" (click)="askDelete(sng.idSng, sng.sng)" title="Supprimer">🗑️</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filteredSngs.length === 0 && !isLoading">
+          <td colspan="6" class="empty-state">
+            <div class="empty-state__icon">🚚</div>
+            <div class="empty-state__text">Aucun SNG trouvé</div>
+            <div class="empty-state__sub" *ngIf="searchTerm || filterDisponible">
+              Essayez de modifier vos filtres
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Result count ───────────────────────────────── -->
+  <div class="result-count" *ngIf="!isLoading && sngs.length > 0">
+    {{ filteredSngs.length }} résultat{{ filteredSngs.length !== 1 ? 's' : '' }}
+    <span *ngIf="filteredSngs.length !== sngs.length"> sur {{ sngs.length }}</span>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     MODALS — en dehors de .sng-page pour éviter tout conflit de z-index CoreUI
+     ═══════════════════════════════════════════════════════════════════════════ -->
+
+<!-- ── Confirm Delete Modal ───────────────────────── -->
+<div class="sng-modal-overlay" *ngIf="confirmDelete" (click)="confirmDelete = null">
+  <div class="sng-modal sng-modal--sm" (click)="$event.stopPropagation()">
+    <div class="sng-modal__header sng-modal__header--danger">
+      <span>🗑️ Confirmer la suppression</span>
+    </div>
+    <div class="sng-modal__body">
+      <p>Êtes-vous sûr de vouloir supprimer le SNG
+        <strong>"{{ confirmDelete.code }}"</strong> ?
+      </p>
+      <p class="sng-modal__warn">Cette action est irréversible.</p>
+    </div>
+    <div class="sng-modal__footer">
+      <button class="btn btn--ghost" (click)="confirmDelete = null">Annuler</button>
+      <button class="btn btn--danger" (click)="confirmDeleteAction()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add / Edit Modal ───────────────────────────── -->
+<div class="sng-modal-overlay" *ngIf="showForm" (click)="cancelForm()">
+  <div class="sng-modal" (click)="$event.stopPropagation()">
+
+    <div class="sng-modal__header">
+      <span>{{ editingId ? '✏️ Modifier' : '➕ Ajouter' }} un SNG</span>
+      <button class="sng-modal__close" (click)="cancelForm()">✖</button>
+    </div>
+
+    <div class="sng-modal__body">
+      <div class="sng-form-row">
+        <div class="sng-form-group">
+          <label for="fSng" class="sng-form-label">Code SNG <span class="req">*</span></label>
+          <input id="fSng" name="fSng" type="text" class="sng-form-input"
+            [(ngModel)]="formData.sng" placeholder="Ex : DSNG1" autocomplete="off" />
+        </div>
+        <div class="sng-form-group">
+          <label for="fMarque" class="sng-form-label">Marque <span class="req">*</span></label>
+          <input id="fMarque" name="fMarque" type="text" class="sng-form-input"
+            [(ngModel)]="formData.marque" placeholder="Ex : Mercedes" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="sng-form-row">
+        <div class="sng-form-group">
+          <label for="fMatricule" class="sng-form-label">Matricule <span class="req">*</span></label>
+          <input id="fMatricule" name="fMatricule" type="text" class="sng-form-input"
+            [(ngModel)]="formData.matricule" placeholder="Ex : 17-355-006" autocomplete="off" />
+        </div>
+        <div class="sng-form-group">
+          <label for="fDept" class="sng-form-label">Code Département <span class="req">*</span></label>
+          <input id="fDept" name="fDept" type="text" class="sng-form-input"
+            [(ngModel)]="formData.departementCode" placeholder="Ex : TU-01" autocomplete="off" />
+        </div>
+      </div>
+
+      <!-- ✅ FIX: label associé à l'input via for/id, plus de label sans association -->
+      <div class="sng-form-group">
+        <label for="fDisponible" class="sng-form-label">Disponibilité</label>
+        <div class="toggle-row">
+          <input
+            type="checkbox"
+            id="fDisponible"
+            name="fDisponible"
+            class="toggle-checkbox"
+            [(ngModel)]="formData.disponible" />
+          <label for="fDisponible" class="toggle-switch" aria-hidden="true">
+            <span class="toggle-switch__thumb"></span>
+          </label>
+          <span class="toggle-text">{{ formData.disponible ? 'Disponible' : 'Non disponible' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sng-modal__footer">
+      <button class="btn btn--ghost" (click)="cancelForm()" [disabled]="isLoading">Annuler</button>
+      <button class="btn btn--primary" (click)="saveSng()" [disabled]="isLoading">
+        <span *ngIf="isLoading" class="btn__spinner"></span>
+        {{ isLoading ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
+    </div>
+
+  </div>
+</div>

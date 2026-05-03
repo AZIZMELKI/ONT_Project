@@ -1,0 +1,179 @@
+<div class="tech-container">
+
+  <!-- Toast -->
+  <div class="tech-toast-wrap" *ngIf="toast" [class]="'tech-toast tech-toast--' + toast.type">
+    <div class="tech-toast__icon">
+      <span *ngIf="toast.type==='success'">✔</span>
+      <span *ngIf="toast.type==='error'">✖</span>
+      <span *ngIf="toast.type==='warning'">⚠</span>
+    </div>
+    <div class="tech-toast__body">
+      <strong>{{ toast.title }}</strong>
+      <span>{{ toast.message }}</span>
+    </div>
+    <button class="tech-toast__close" (click)="dismissToast()">✖</button>
+  </div>
+
+  <!-- Header -->
+  <header class="tech-header">
+    <div class="tech-header__left">
+      <div class="tech-logo">🔧</div>
+      <div>
+        <h1>ONT — Gestion des Techniciens</h1>
+        <p>Administration des techniciens terrain</p>
+      </div>
+    </div>
+    <button class="tech-logout" (click)="logout()">🚪 Déconnexion</button>
+  </header>
+
+  <!-- Loading -->
+  <div class="tech-loading" *ngIf="isLoading">
+    <div class="tech-loading__bar"></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="tech-stats">
+    <div class="tech-stat">
+      <span class="tech-stat__num">{{ stats.total }}</span>
+      <span class="tech-stat__label">Total</span>
+    </div>
+    <div class="tech-stat tech-stat--active">
+      <span class="tech-stat__num">{{ stats.actifs }}</span>
+      <span class="tech-stat__label">Actifs</span>
+    </div>
+    <div class="tech-stat tech-stat--inactive">
+      <span class="tech-stat__num">{{ stats.inactifs }}</span>
+      <span class="tech-stat__label">Inactifs</span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="tech-content">
+
+    <!-- Toolbar -->
+    <div class="tech-toolbar">
+      <div class="tech-search">
+        <span>🔍</span>
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (input)="filterTechniciens()"
+          placeholder="Rechercher par nom, email, département…" />
+      </div>
+      <button class="tech-btn tech-btn--primary" (click)="openAdd()">
+        ➕ Nouveau technicien
+      </button>
+    </div>
+
+    <!-- Table -->
+    <div class="tech-table-wrap">
+      <table class="tech-table">
+        <thead>
+          <tr>
+            <th>Technicien</th>
+            <th>Email</th>
+            <th>Département</th>
+            <th>Date création</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of filteredTechniciens; trackBy: trackById">
+            <td>
+              <div class="tech-cell">
+                <div class="tech-avatar">{{ getInitials(t.nom) }}</div>
+                <span class="tech-nom">{{ t.nom }}</span>
+              </div>
+            </td>
+            <td>{{ t.email }}</td>
+            <td>
+              <span class="tech-dept">{{ t.departementCode }}</span>
+            </td>
+            <td>{{ formatDate(t.createdAt) }}</td>
+            <td>
+              <button
+                class="tech-status-btn"
+                [class.tech-status-btn--active]="t.enabled"
+                [class.tech-status-btn--inactive]="!t.enabled"
+                (click)="toggleStatus(t)">
+                {{ t.enabled ? '🟢 Actif' : '🔴 Inactif' }}
+              </button>
+            </td>
+            <td>
+              <div class="tech-actions">
+                <button class="tech-icon-btn tech-icon-btn--edit"
+                  (click)="openEdit(t)" title="Modifier">✏️</button>
+                <button class="tech-icon-btn tech-icon-btn--delete"
+                  (click)="askDelete(t)" title="Supprimer">🗑️</button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredTechniciens.length === 0 && !isLoading">
+            <td colspan="6" class="tech-empty">
+              <span>👷</span>
+              <p>Aucun technicien trouvé</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Form -->
+<div class="tech-overlay" *ngIf="showForm" (click)="cancelForm()">
+  <div class="tech-modal" (click)="$event.stopPropagation()">
+    <form (ngSubmit)="save()" class="tech-modal-form">
+      <div class="tech-modal__header">
+        <span>{{ editingId ? '✏️ Modifier' : '➕ Ajouter' }} un technicien</span>
+        <button type="button" (click)="cancelForm()">✖</button>
+      </div>
+
+      <div class="tech-modal__body">
+        <div class="tech-form-grid">
+          <div class="tech-field">
+            <label>Nom complet <span class="req">*</span></label>
+            <input type="text" [(ngModel)]="formData.nom" name="nom" placeholder="Ex : Ahmed Ben Ali" required />
+          </div>
+          <div class="tech-field">
+            <label>Code Département <span class="req">*</span></label>
+            <input type="text" [(ngModel)]="formData.departementCode" name="departementCode" placeholder="Ex : TECH-01" required />
+          </div>
+          <div class="tech-field">
+            <label>Email <span class="req">*</span></label>
+            <input type="email" [(ngModel)]="formData.email" name="email" placeholder="technicien@ont.tn" required />
+          </div>
+          <div class="tech-field">
+            <label>Mot de passe {{ editingId ? '(laisser vide)' : '*' }}</label>
+            <input type="password" [(ngModel)]="formData.password" name="password" placeholder="••••••••" />
+          </div>
+        </div>
+      </div>
+
+      <div class="tech-modal__footer">
+        <button type="button" class="tech-btn tech-btn--secondary" (click)="cancelForm()" [disabled]="isLoading">Annuler</button>
+        <button type="submit" class="tech-btn tech-btn--primary" [disabled]="isLoading">
+          {{ isLoading ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Confirm Delete -->
+<div class="tech-overlay" *ngIf="confirmDelete" (click)="confirmDelete = null">
+  <div class="tech-modal tech-modal--sm" (click)="$event.stopPropagation()">
+    <div class="tech-modal__header tech-modal__header--danger">
+      <span>🗑️ Confirmer la suppression</span>
+    </div>
+    <div class="tech-modal__body">
+      <p>Supprimer <strong>"{{ confirmDelete.label }}"</strong> ?</p>
+      <p class="tech-warn">Cette action est irréversible.</p>
+    </div>
+    <div class="tech-modal__footer">
+      <button class="tech-btn tech-btn--secondary" (click)="confirmDelete = null">Annuler</button>
+      <button class="tech-btn tech-btn--danger" (click)="confirmDeleteAction()">Supprimer</button>
+    </div>
+  </div>
+</div>

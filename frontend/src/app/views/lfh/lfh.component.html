@@ -1,0 +1,255 @@
+<div class="lfh-container">
+
+  <!-- Toast -->
+  <div class="lfh-toast-wrap" *ngIf="toast" [class]="'lfh-toast lfh-toast--' + toast.type">
+    <div class="lfh-toast__icon">
+      <span *ngIf="toast.type==='success'">✔</span>
+      <span *ngIf="toast.type==='error'">✖</span>
+      <span *ngIf="toast.type==='warning'">⚠</span>
+    </div>
+    <div class="lfh-toast__body">
+      <strong>{{ toast.title }}</strong>
+      <span>{{ toast.message }}</span>
+    </div>
+    <button class="lfh-toast__close" (click)="dismissToast()">✖</button>
+  </div>
+
+  <!-- Header -->
+  <header class="lfh-header">
+    <div class="lfh-header__left">
+      <div class="lfh-logo">📡</div>
+      <div>
+        <h1>ONT — Laboratoire FH</h1>
+        <p>Confirmation des réservations validées par DAC</p>
+      </div>
+    </div>
+    <button class="lfh-logout" (click)="logout()">🚪 Déconnexion</button>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="lfh-tabs">
+    <button [class.active]="activeTab==='en-attente'" (click)="activeTab='en-attente'">
+      ⏳ En attente
+      <span class="lfh-badge">{{ confList.length }}</span>
+    </button>
+    <button [class.active]="activeTab==='toutes'" (click)="activeTab='toutes'">
+      📋 Toutes les fiches
+      <span class="lfh-badge">{{ toutesConf.length }}</span>
+    </button>
+  </nav>
+
+  <!-- Loading -->
+  <div class="lfh-loading" *ngIf="isLoading">
+    <div class="lfh-loading__bar"></div>
+  </div>
+
+  <!-- Liste -->
+  <div class="lfh-content">
+    <div *ngIf="displayList.length === 0 && !isLoading" class="lfh-empty">
+      <span>📭</span>
+      <p>Aucune fiche {{ activeTab === 'en-attente' ? 'en attente' : '' }}</p>
+    </div>
+
+    <div class="lfh-grid">
+      <div *ngFor="let conf of displayList; trackBy: trackById" class="lfh-card">
+
+        <!-- Card Header -->
+        <div class="lfh-card__header">
+          <div>
+            <span class="lfh-card__ref">{{ conf.reservationReference }}</span>
+            <span class="lfh-card__client">{{ conf.clientNom }}</span>
+          </div>
+          <span [class]="'lfh-status ' + getStatutClass(conf.statutConfLfh)">
+            {{ getStatutLabel(conf.statutConfLfh) }}
+          </span>
+        </div>
+
+        <!-- Card Body -->
+        <div class="lfh-card__body">
+          <div class="lfh-info">
+            <span class="lfh-info__label">📅 Date :</span>
+            <span>{{ formatDate(conf.dateReservation) }}</span>
+          </div>
+          <div class="lfh-info">
+            <span class="lfh-info__label">⏰ Heure :</span>
+            <span>{{ conf.heureReservation }}</span>
+          </div>
+          <div class="lfh-info">
+            <span class="lfh-info__label">🛰️ Service :</span>
+            <span>{{ conf.transmissionNom }}</span>
+          </div>
+          <div class="lfh-info">
+            <span class="lfh-info__label">📍 Destination :</span>
+            <span>{{ conf.destination }}</span>
+          </div>
+          <div class="lfh-info">
+            <span class="lfh-info__label">💰 Coût :</span>
+            <span>{{ conf.coutTotal | number:'1.0-2' }} DT</span>
+          </div>
+          <div class="lfh-info" *ngIf="conf.technicienNom">
+            <span class="lfh-info__label">👷 Technicien :</span>
+            <span>{{ conf.technicienNom }}</span>
+          </div>
+          <div class="lfh-info" *ngIf="conf.sng">
+            <span class="lfh-info__label">📡 SNG :</span>
+            <span>{{ conf.sng }}</span>
+          </div>
+          <div class="lfh-info" *ngIf="conf.serie">
+            <span class="lfh-info__label">🔢 Série :</span>
+            <span>{{ conf.serie }}</span>
+          </div>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="lfh-card__footer">
+          <button class="lfh-btn lfh-btn--detail" (click)="openDetail(conf)">
+            ✏️ Remplir / Voir
+          </button>
+          <ng-container *ngIf="conf.statutConfLfh === 'EN_ATTENTE'">
+            <button class="lfh-btn lfh-btn--confirm" (click)="askConfirmer(conf)">
+              ✅ Confirmer
+            </button>
+            <button class="lfh-btn lfh-btn--refuse" (click)="askRefuser(conf)">
+              ❌ Refuser
+            </button>
+          </ng-container>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal Détails / Remplissage -->
+<div class="lfh-overlay" *ngIf="showDetailModal" (click)="closeDetail()">
+  <div class="lfh-modal" (click)="$event.stopPropagation()">
+    <div class="lfh-modal__header">
+      <span>✏️ Fiche LFH — {{ selectedConf?.reservationReference }}</span>
+      <button (click)="closeDetail()">✖</button>
+    </div>
+
+    <div class="lfh-modal__body" *ngIf="selectedConf">
+
+      <!-- Infos réservation (lecture seule) -->
+      <div class="lfh-section-title">📋 Informations réservation</div>
+      <div class="lfh-detail-grid">
+        <div class="lfh-detail-item">
+          <label>Client</label>
+          <span>{{ selectedConf.clientNom }}</span>
+        </div>
+        <div class="lfh-detail-item">
+          <label>Organisation</label>
+          <span>{{ selectedConf.clientOrganisation || '—' }}</span>
+        </div>
+        <div class="lfh-detail-item">
+          <label>Date</label>
+          <span>{{ formatDate(selectedConf.dateReservation) }}</span>
+        </div>
+        <div class="lfh-detail-item">
+          <label>Heure</label>
+          <span>{{ selectedConf.heureReservation }}</span>
+        </div>
+        <div class="lfh-detail-item">
+          <label>Service</label>
+          <span>{{ selectedConf.transmissionNom }}</span>
+        </div>
+        <div class="lfh-detail-item">
+          <label>Destination</label>
+          <span>{{ selectedConf.destination }}</span>
+        </div>
+        <div class="lfh-detail-item">
+          <label>Coût</label>
+          <span>{{ selectedConf.coutTotal | number:'1.0-2' }} DT</span>
+        </div>
+        <div class="lfh-detail-item">
+          <label>Email client</label>
+          <span>{{ selectedConf.clientEmail }}</span>
+        </div>
+      </div>
+
+      <!-- Formulaire LFH -->
+      <div class="lfh-section-title">🔧 Détails mission</div>
+      <div class="lfh-form-grid">
+        <div class="lfh-form-field">
+          <label for="fSng">SNG <span class="req">*</span></label>
+          <input id="fSng" name="fSng" type="text"
+            [(ngModel)]="formSng" placeholder="Ex : SNG-01"
+            [disabled]="selectedConf.statutConfLfh !== 'EN_ATTENTE'" />
+        </div>
+        <div class="lfh-form-field">
+          <label for="fSerie">Série <span class="req">*</span></label>
+          <input id="fSerie" name="fSerie" type="text"
+            [(ngModel)]="formSerie" placeholder="Ex : SER-2026-001"
+            [disabled]="selectedConf.statutConfLfh !== 'EN_ATTENTE'" />
+        </div>
+        <div class="lfh-form-field lfh-form-field--full">
+          <label for="fTech">Technicien <span class="req">*</span></label>
+          <select id="fTech" name="fTech" [(ngModel)]="formTechId"
+            [disabled]="selectedConf.statutConfLfh !== 'EN_ATTENTE'">
+            <option [value]="0">— Sélectionner un technicien —</option>
+            <option *ngFor="let t of techniciens; trackBy: trackById"
+              [value]="t.id">
+              {{ t.nom }} ({{ t.departementCode }})
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="lfh-modal__actions"
+        *ngIf="selectedConf.statutConfLfh === 'EN_ATTENTE'">
+        <button class="lfh-btn lfh-btn--save" (click)="saveDetails()"
+          [disabled]="isLoading">
+          💾 Sauvegarder les détails
+        </button>
+        <button class="lfh-btn lfh-btn--confirm"
+          (click)="askConfirmer(selectedConf)" [disabled]="isLoading">
+          ✅ Confirmer la mission
+        </button>
+        <button class="lfh-btn lfh-btn--refuse"
+          (click)="askRefuser(selectedConf)" [disabled]="isLoading">
+          ❌ Refuser
+        </button>
+      </div>
+
+      <div class="lfh-confirmed-badge" *ngIf="selectedConf.statutConfLfh === 'CONFIRMEE'">
+        ✅ Mission confirmée le {{ formatDate(selectedConf.dateConfirmation || '') }}
+      </div>
+      <div class="lfh-refused-badge" *ngIf="selectedConf.statutConfLfh === 'REFUSEE'">
+        ❌ Mission refusée le {{ formatDate(selectedConf.dateConfirmation || '') }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Confirmation action -->
+<div class="lfh-overlay" *ngIf="confirmAction" (click)="confirmAction = null">
+  <div class="lfh-modal lfh-modal--sm" (click)="$event.stopPropagation()">
+    <div class="lfh-modal__header"
+      [class.lfh-modal__header--danger]="confirmAction.action==='refuser'"
+      [class.lfh-modal__header--success]="confirmAction.action==='confirmer'">
+      <span>{{ confirmAction.action === 'confirmer' ? '✅ Confirmer' : '❌ Refuser' }} la mission</span>
+    </div>
+    <div class="lfh-modal__body">
+      <p>
+        Êtes-vous sûr de vouloir
+        <strong>{{ confirmAction.action === 'confirmer' ? 'confirmer' : 'refuser' }}</strong>
+        la réservation <strong>{{ confirmAction.label }}</strong> ?
+      </p>
+      <p class="lfh-modal__warn">
+        Le client sera notifié automatiquement par email.
+      </p>
+    </div>
+    <div class="lfh-modal__footer">
+      <button class="lfh-btn lfh-btn--secondary"
+        (click)="confirmAction = null">Annuler</button>
+      <button
+        [class]="confirmAction.action==='confirmer'
+          ? 'lfh-btn lfh-btn--confirm'
+          : 'lfh-btn lfh-btn--refuse'"
+        (click)="executeAction()">
+        {{ confirmAction.action === 'confirmer' ? '✅ Confirmer' : '❌ Refuser' }}
+      </button>
+    </div>
+  </div>
+</div>

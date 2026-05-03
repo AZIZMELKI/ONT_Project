@@ -1,0 +1,148 @@
+<!-- src/app/views/transmission/transmission.component.html -->
+<div class="tr-page">
+
+  <!-- Toast -->
+  <div class="tr-toast" *ngIf="toast" [class]="'tr-toast--' + toast.type">
+    <span class="tr-toast__icon">
+      <span *ngIf="toast.type==='success'">✔</span>
+      <span *ngIf="toast.type==='error'">✖</span>
+      <span *ngIf="toast.type==='warning'">⚠</span>
+    </span>
+    <div class="tr-toast__body">
+      <strong>{{ toast.title }}</strong>
+      <span>{{ toast.message }}</span>
+    </div>
+    <button class="tr-toast__close" (click)="dismissToast()">✖</button>
+  </div>
+
+  <!-- Header -->
+  <div class="tr-header">
+    <div class="tr-header__left">
+      <div class="tr-header__icon">📡</div>
+      <div>
+        <h1 class="tr-header__title">Transmissions</h1>
+        <p class="tr-header__sub">Gestion des types de transmission</p>
+      </div>
+    </div>
+    <button class="tr-btn tr-btn--primary" (click)="openAdd()">＋ Ajouter</button>
+  </div>
+
+  <!-- Stat -->
+  <div class="tr-stat-row">
+    <div class="tr-stat">
+      <span class="tr-stat__value">{{ transmissions.length }}</span>
+      <span class="tr-stat__label">Total transmissions</span>
+    </div>
+    <div class="tr-stat tr-stat--filtered" *ngIf="searchTerm">
+      <span class="tr-stat__value">{{ filtered.length }}</span>
+      <span class="tr-stat__label">Résultats filtrés</span>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="tr-toolbar">
+    <div class="tr-search">
+      <span class="tr-search__icon">🔍</span>
+      <input id="trSearch" name="trSearch" type="text" class="tr-search__input"
+        placeholder="Rechercher une transmission…"
+        [(ngModel)]="searchTerm" (input)="filterList()" />
+      <button *ngIf="searchTerm" class="tr-search__clear"
+        (click)="searchTerm=''; filterList()">✖</button>
+    </div>
+  </div>
+
+  <!-- Loading bar -->
+  <div class="tr-loading-bar" *ngIf="isLoading">
+    <div class="tr-loading-bar__fill"></div>
+  </div>
+
+  <!-- Table -->
+  <div class="tr-card">
+    <table class="tr-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nom de la transmission</th>
+          <th class="tr-table__actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let tr of filtered; trackBy: trackById" class="tr-row">
+          <td class="tr-table__id">{{ tr.id }}</td>
+          <td>
+            <div class="tr-name">
+              <span class="tr-name__dot"></span>
+              {{ tr.nomTrans }}
+            </div>
+          </td>
+          <td>
+            <div class="tr-actions">
+              <button class="tr-icon-btn tr-icon-btn--edit"
+                (click)="openEdit(tr)" title="Modifier">✏️</button>
+              <button class="tr-icon-btn tr-icon-btn--delete"
+                (click)="askDelete(tr.id, tr.nomTrans)" title="Supprimer">🗑️</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filtered.length === 0 && !isLoading">
+          <td colspan="3" class="tr-empty">
+            <div class="tr-empty__icon">📡</div>
+            <div>Aucune transmission trouvée</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tr-count" *ngIf="!isLoading && transmissions.length > 0">
+    {{ filtered.length }} / {{ transmissions.length }} transmission{{ transmissions.length > 1 ? 's' : '' }}
+  </div>
+
+</div>
+
+<!-- ═══ MODALS (hors container pour z-index correct) ═══ -->
+
+<!-- Confirm delete -->
+<div class="tr-overlay" *ngIf="confirmDelete" (click)="confirmDelete = null">
+  <div class="tr-modal tr-modal--sm" (click)="$event.stopPropagation()">
+    <div class="tr-modal__header tr-modal__header--danger">🗑️ Confirmer la suppression</div>
+    <div class="tr-modal__body">
+      <p>Supprimer <strong>"{{ confirmDelete.nom }}"</strong> ?</p>
+      <p class="tr-modal__warn">⚠ Les prix associés seront aussi supprimés.</p>
+    </div>
+    <div class="tr-modal__footer">
+      <button class="tr-btn tr-btn--ghost" (click)="confirmDelete = null">Annuler</button>
+      <button class="tr-btn tr-btn--danger" (click)="confirmDeleteAction()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit -->
+<div class="tr-overlay" *ngIf="showForm" (click)="cancelForm()">
+  <div class="tr-modal" (click)="$event.stopPropagation()">
+    <div class="tr-modal__header">
+      <span>{{ editingId ? '✏️ Modifier' : '➕ Ajouter' }} une transmission</span>
+      <button class="tr-modal__close" (click)="cancelForm()">✖</button>
+    </div>
+    <div class="tr-modal__body">
+      <div class="tr-form-group">
+        <label for="fNomTrans" class="tr-form-label">
+          Nom de la transmission <span class="tr-req">*</span>
+        </label>
+        <input id="fNomTrans" name="fNomTrans" type="text" class="tr-form-input"
+          [(ngModel)]="formData.nomTrans"
+          placeholder="Ex : Satellite, Fibre, 4G…"
+          autocomplete="off" />
+      </div>
+    </div>
+    <div class="tr-modal__footer">
+      <button class="tr-btn tr-btn--ghost" (click)="cancelForm()" [disabled]="isLoading">
+        Annuler
+      </button>
+      <button class="tr-btn tr-btn--primary" (click)="save()" [disabled]="isLoading">
+        <span *ngIf="isLoading" class="tr-spinner"></span>
+        {{ isLoading ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,228 @@
+:host { display: block; min-height: 100vh; background: #f0f4f8; font-family: 'Segoe UI', sans-serif; }
+
+// ── Header ─────────────────────────────────────────────
+.tech-header {
+  display: flex; justify-content: space-between; align-items: center;
+  background: linear-gradient(135deg, #1e3a5f 0%, #0ea5e9 100%);
+  padding: 20px 32px; color: #fff;
+
+  &__left { display: flex; align-items: center; gap: 16px; }
+  h1 { margin: 0; font-size: 1.4rem; }
+  p  { margin: 4px 0 0; opacity: .8; font-size: .85rem; }
+}
+
+.tech-logo   { font-size: 2.5rem; }
+.tech-logout {
+  background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+  color: #fff; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+  &:hover { background: rgba(255,255,255,.25); }
+}
+
+// ── Loading ────────────────────────────────────────────
+.tech-loading { height: 4px; background: #e2e8f0; overflow: hidden; }
+.tech-loading__bar {
+  height: 100%; width: 40%; background: #0ea5e9;
+  animation: slide 1s infinite linear;
+}
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
+
+// ── Content ────────────────────────────────────────────
+.tech-content { padding: 24px 32px; }
+
+// ── Toolbar ────────────────────────────────────────────
+.tech-toolbar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px; gap: 16px; flex-wrap: wrap;
+}
+
+.tech-search {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 10px; padding: 10px 16px; flex: 1; max-width: 480px;
+
+  input {
+    border: none; outline: none; font-size: .95rem;
+    width: 100%; background: transparent; color: #1e293b;
+    &::placeholder { color: #94a3b8; }
+  }
+}
+
+// ── Stats ──────────────────────────────────────────────
+.tech-stats {
+  display: flex; gap: 16px; margin-bottom: 24px;
+}
+
+.tech-stat {
+  background: #fff; border-radius: 12px; padding: 16px 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06); text-align: center;
+  min-width: 100px;
+
+  &__num   { display: block; font-size: 2rem; font-weight: 700; color: #1e293b; }
+  &__label { font-size: .8rem; color: #64748b; }
+
+  &--active   .tech-stat__num { color: #10b981; }
+  &--inactive .tech-stat__num { color: #ef4444; }
+}
+
+// ── Table ──────────────────────────────────────────────
+.tech-table-wrap {
+  background: #fff; border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06); overflow: hidden;
+}
+
+.tech-table {
+  width: 100%; border-collapse: collapse;
+
+  thead tr { background: #f8fafc; }
+
+  th {
+    padding: 14px 16px; text-align: left;
+    font-size: .8rem; font-weight: 700; color: #64748b;
+    text-transform: uppercase; letter-spacing: .05em;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  td {
+    padding: 14px 16px; font-size: .9rem; color: #374151;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+}
+
+// ── Cell ───────────────────────────────────────────────
+.tech-cell {
+  display: flex; align-items: center; gap: 10px;
+}
+
+.tech-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #0ea5e9, #1e3a5f);
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .9rem; flex-shrink: 0;
+}
+
+.tech-nom { font-weight: 600; color: #1e293b; }
+
+.tech-dept {
+  background: #dbeafe; color: #1e40af;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: .78rem; font-weight: 600;
+}
+
+// ── Status button ──────────────────────────────────────
+.tech-status-btn {
+  padding: 5px 12px; border-radius: 999px; border: none;
+  font-size: .82rem; font-weight: 600; cursor: pointer; transition: all .2s;
+
+  &--active   { background: #d1fae5; color: #065f46; }
+  &--inactive { background: #fee2e2; color: #991b1b; }
+}
+
+// ── Actions ────────────────────────────────────────────
+.tech-actions { display: flex; gap: 6px; }
+
+.tech-icon-btn {
+  padding: 6px 10px; border-radius: 8px; border: none;
+  cursor: pointer; font-size: .9rem; transition: all .2s;
+
+  &--edit   { background: #f1f5f9; &:hover { background: #dbeafe; } }
+  &--delete { background: #f1f5f9; &:hover { background: #fee2e2; } }
+}
+
+// ── Empty ──────────────────────────────────────────────
+.tech-empty {
+  text-align: center; padding: 48px !important; color: #94a3b8;
+  span { font-size: 2.5rem; display: block; margin-bottom: 8px; }
+}
+
+// ── Buttons ────────────────────────────────────────────
+.tech-btn {
+  padding: 10px 18px; border-radius: 8px; font-size: .9rem;
+  font-weight: 600; cursor: pointer; border: none; transition: all .2s;
+
+  &--primary   { background: #0ea5e9; color: #fff;    &:hover { background: #0284c7; } }
+  &--secondary { background: #f1f5f9; color: #374151; &:hover { background: #e2e8f0; } }
+  &--danger    { background: #ef4444; color: #fff;    &:hover { background: #dc2626; } }
+  &:disabled   { opacity: .5; cursor: not-allowed; }
+}
+
+// ── Modal ──────────────────────────────────────────────
+.tech-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; padding: 16px;
+}
+
+.tech-modal {
+  background: #fff; border-radius: 16px;
+  width: 100%; max-width: 560px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.2);
+
+  &--sm { max-width: 400px; }
+
+  &__header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 24px; border-bottom: 1px solid #e2e8f0;
+    font-weight: 700; font-size: 1rem; color: #1e293b;
+    background: #f8fafc; border-radius: 16px 16px 0 0;
+
+    &--danger { background: #fee2e2; }
+
+    button { background: none; border: none; font-size: 1rem; cursor: pointer; color: #64748b; }
+  }
+
+  &__body { padding: 24px; }
+
+  &__footer {
+    padding: 16px 24px; border-top: 1px solid #e2e8f0;
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+}
+
+// ── Form ───────────────────────────────────────────────
+.tech-form-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+
+.tech-field {
+  display: flex; flex-direction: column; gap: 5px;
+
+  label { font-size: .85rem; font-weight: 600; color: #374151; }
+
+  input {
+    padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+    font-size: .9rem; transition: border-color .2s;
+    &:focus { outline: none; border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14,165,233,.1); }
+    &:disabled { background: #f8fafc; color: #94a3b8; cursor: not-allowed; }
+  }
+}
+
+.req  { color: #ef4444; }
+.tech-warn { color: #92400e; font-size: .88rem; margin-top: 6px; }
+
+// ── Toast ──────────────────────────────────────────────
+.tech-toast-wrap {
+  position: fixed; top: 20px; right: 20px; z-index: 9999;
+  min-width: 300px; max-width: 420px;
+}
+
+.tech-toast {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px; border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.15); animation: fadeIn .3s ease;
+
+  &--success { background: #d1fae5; border-left: 4px solid #10b981; color: #065f46; }
+  &--error   { background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; }
+  &--warning { background: #fef3c7; border-left: 4px solid #f59e0b; color: #92400e; }
+
+  &__icon  { font-size: 1.1rem; flex-shrink: 0; }
+  &__body  { flex: 1; strong { display: block; margin-bottom: 2px; } }
+  &__close { background: none; border: none; cursor: pointer; opacity: .6; &:hover { opacity: 1; } }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

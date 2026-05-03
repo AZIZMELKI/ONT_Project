@@ -1,0 +1,299 @@
+<!-- src/app/views/public-pages/booking/booking.component.html -->
+<div class="portal-container">
+
+  <!-- ── Header ──────────────────────────────────────── -->
+  <div class="header">
+    <div class="header-left">
+      <h1>📡 ONT - PORTAIL CLIENT</h1>
+    </div>
+    <div class="header-right">
+      <div class="nav-tabs">
+        <button [class.active]="activeTab==='accueil'"      (click)="activeTab='accueil'">Accueil</button>
+        <button [class.active]="activeTab==='reservations'" (click)="activeTab='reservations'">Mes Réservations</button>
+        <button [class.active]="activeTab==='profil'"       (click)="activeTab='profil'">Mon Profil</button>
+      </div>
+      <div class="user-dropdown-container">
+        <button class="user-dropdown-toggle" (click)="toggleUserDropdown()">
+          <img [src]="'https://ui-avatars.com/api/?name='+userName+'&background=2563eb&color=fff'"
+               class="user-avatar" alt="Avatar" />
+          <span class="user-name">{{ userName }}</span>
+          <span class="chevron">▾</span>
+        </button>
+        <div class="user-dropdown-menu" [class.show]="isUserDropdownOpen">
+          <div class="dropdown-header">Mon Compte</div>
+          <a class="dropdown-item" (click)="activeTab='profil'; closeUserDropdown()">👤 Mon Profil</a>
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item logout-item" (click)="logout(); closeUserDropdown()">🚪 Déconnexion</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Alerts ──────────────────────────────────────── -->
+  <div *ngIf="successMessage" class="alert alert-success">✔ {{ successMessage }}</div>
+  <div *ngIf="errorMessage"   class="alert alert-error">✖ {{ errorMessage }}</div>
+
+  <!-- ── Loading bar ─────────────────────────────────── -->
+  <div class="loading-bar" *ngIf="isLoading"><div class="loading-bar__fill"></div></div>
+
+  <div class="content">
+
+    <!-- ════════════════════════════════════════════════
+         ACCUEIL
+         ════════════════════════════════════════════════ -->
+    <div *ngIf="activeTab === 'accueil'">
+
+      <!-- Calendrier dynamique -->
+      <div class="card">
+        <div class="card-header">
+          <h2>📅 Calendrier des Disponibilités</h2>
+          <div class="cal-nav">
+            <button class="cal-nav__btn" (click)="prevMonth()">‹</button>
+            <span class="cal-nav__label">{{ currentMonthLabel }}</span>
+            <button class="cal-nav__btn" (click)="nextMonth()">›</button>
+          </div>
+        </div>
+
+        <div class="calendar">
+          <!-- En-tête jours -->
+          <div class="cal-header">
+            <div *ngFor="let d of daysOfWeek" class="cal-dow">{{ d }}</div>
+          </div>
+          <!-- Grille -->
+          <div class="cal-grid">
+            <div *ngFor="let day of calendarDays; trackBy: trackById"
+              class="cal-cell"
+              [class.cal-cell--empty]="day.isEmpty"
+              [class.cal-cell--past]="day.isPast"
+              [class.cal-cell--full]="day.isFull"
+              [class.cal-cell--partial]="day.isPartial"
+              [class.cal-cell--free]="!day.isEmpty && !day.isPast && !day.isFull && !day.isPartial"
+              [class.cal-cell--selected]="isDateSelected(day)"
+              (click)="selectDate(day)">
+              <span class="cal-cell__num" *ngIf="!day.isEmpty">{{ day.day }}</span>
+              <span class="cal-cell__tag" *ngIf="!day.isEmpty && !day.isPast">
+                <ng-container *ngIf="day.isFull">Complet</ng-container>
+                <ng-container *ngIf="day.isPartial">Partiel</ng-container>
+                <ng-container *ngIf="!day.isFull && !day.isPartial">Libre</ng-container>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Légende -->
+        <div class="legend">
+          <span><span class="leg leg--free"></span> Disponible</span>
+          <span><span class="leg leg--partial"></span> Partiellement occupé</span>
+          <span><span class="leg leg--full"></span> Complet</span>
+          <span><span class="leg leg--selected"></span> Sélectionné</span>
+        </div>
+
+        <!-- Services dispo pour la date sélectionnée -->
+        <div class="date-services" *ngIf="selectedDate">
+          <h4>Services disponibles le {{ formatDate(selectedDate) }} :</h4>
+          <div class="service-pills">
+            <span *ngFor="let t of transmissions"
+              class="service-pill"
+              [class.service-pill--available]="isTransmissionAvailable(t.id)"
+              [class.service-pill--occupied]="!isTransmissionAvailable(t.id)">
+              {{ t.nomTrans }}
+              <span *ngIf="isTransmissionAvailable(t.id)">✔</span>
+              <span *ngIf="!isTransmissionAvailable(t.id)">✖ Réservé</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulaire réservation -->
+      <div class="card">
+        <h2>✈️ Nouvelle Réservation</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bDate">Date</label>
+            <input id="bDate" name="bDate" type="date" [(ngModel)]="selectedDate"
+  [min]="'2024-01-01'"
+  (ngModelChange)="onDateInputChange()" />
+          </div>
+          <div class="form-group">
+            <label for="bHour">Heure de début</label>
+            <select id="bHour" name="bHour" [(ngModel)]="selectedHour">
+              <option *ngFor="let h of getHourOptions()" [value]="h">{{ h }}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ✅ Transmission avec indication disponibilité -->
+        <div class="form-group">
+          <label>Type de Transmission</label>
+          <div class="transmission-grid">
+            <div *ngFor="let t of transmissions; trackBy: trackById"
+              class="trans-card"
+              [class.trans-card--selected]="selectedTransmissionId === t.id"
+              [class.trans-card--occupied]="!isTransmissionAvailable(t.id)"
+              (click)="isTransmissionAvailable(t.id) && (selectedTransmissionId = t.id)">
+              <div class="trans-card__name">{{ t.nomTrans }}</div>
+              <div class="trans-card__price" *ngIf="prixMap.get(t.id) as p">
+                {{ p.cout }} DT / {{ p.duree }} min
+              </div>
+              <div class="trans-card__price trans-card__price--na" *ngIf="!prixMap.get(t.id)">
+                Prix non défini
+              </div>
+              <div class="trans-card__status" *ngIf="!isTransmissionAvailable(t.id)">
+                🔴 Réservé ce jour
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ✅ Durée en minutes (cases fixes) -->
+        <div class="form-group">
+          <label>Durée estimée</label>
+          <div class="duration-grid">
+            <button *ngFor="let opt of durationOptions"
+              class="dur-btn"
+              [class.dur-btn--selected]="selectedMinutes === opt.value"
+              (click)="selectedMinutes = opt.value">
+              {{ opt.label }}
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bDest">Destination (Satellite)</label>
+          <input id="bDest" name="bDest" type="text" [(ngModel)]="destination"
+            placeholder="Ex : Nilesat 7W, Eutelsat 5W…" />
+        </div>
+
+        <!-- ✅ Estimation coût dynamique -->
+        <div class="cost-box">
+          <div class="cost-box__formula">
+            <span class="cost-box__val">{{ prixUnitaire }} DT</span>
+            <span class="cost-box__op">pour</span>
+            <span class="cost-box__val">{{ dureeReference }} min</span>
+            <span class="cost-box__op">→</span>
+            <span class="cost-box__rate">{{ prixParMinute | number:'1.2-3' }} DT/min</span>
+          </div>
+          <div class="cost-box__total">
+            Coût estimé :
+            <strong>{{ coutCalcule | number:'1.0-2' }} DT</strong>
+            <span class="cost-box__detail">( {{ prixParMinute | number:'1.2-3' }} × {{ selectedMinutes }} min )</span>
+          </div>
+        </div>
+
+        <!-- Alerte si service occupé -->
+        <div class="alert alert-warning"
+          *ngIf="selectedDate && !isTransmissionAvailable(selectedTransmissionId)">
+          ⚠️ Ce service est déjà réservé pour la date sélectionnée.
+          Choisissez un autre service ou une autre date.
+        </div>
+
+        <button class="btn-reserve" (click)="bookReservation()"
+          [disabled]="isLoading || !isTransmissionAvailable(selectedTransmissionId)">
+          {{ isLoading ? 'Envoi en cours…' : 'RÉSERVER' }}
+        </button>
+      </div>
+    </div>
+
+  <!-- ════════════════════════════════════════════════
+     MES RÉSERVATIONS
+     ════════════════════════════════════════════════ -->
+<div *ngIf="activeTab === 'reservations'">
+  <div class="card">
+    <h2>📋 Mes Réservations</h2>
+
+    <div *ngIf="reservations.length === 0" class="empty-state">
+      Aucune réservation trouvée
+    </div>
+
+    <div class="reservations-list">
+      <div *ngFor="let res of reservations; trackBy: trackById" class="reservation-item">
+        <div class="reservation-header">
+          <div>
+            <div class="reservation-date">{{ formatDate(res.dateReservation) }}</div>
+            <div class="reservation-time">⏰ {{ res.heureReservation }}</div>
+            <div class="reservation-ref">Réf : {{ res.reference }}</div>
+          </div>
+          <div class="reservation-actions">
+
+            <!-- ✅ Statut basé sur validationStatus, pas statut brut -->
+            <span [class]="'status-badge ' + getStatusClass(res)">
+              {{ getStatusText(res) }}
+            </span>
+
+            <!-- ✅ Annuler uniquement si encore en attente DAC -->
+            <button
+              *ngIf="res.statut === 'EN_ATTENTE' && res.validationStatus === 'ATTENTE_DAC'"
+              class="btn-cancel"
+              (click)="cancelReservation(res.id)">
+              Annuler
+            </button>
+
+          </div>
+        </div>
+
+        <div class="reservation-details">
+          <div><span>Service :</span> {{ res.transmissionNom || res.transmissionId }}</div>
+          <div><span>Durée :</span> {{ (res.dureeHeures * 60) | number:'1.0-0' }} min</div>
+          <div><span>Destination :</span> {{ res.destination }}</div>
+          <div><span>Coût :</span> {{ res.coutTotal | number:'1.0-2' }} DT</div>
+        </div>
+
+        <!-- ✅ Message informatif selon l'étape -->
+        <div class="workflow-info"
+          *ngIf="res.validationStatus === 'EN_TRAITEMENT'">
+          🔧 Votre réservation est en cours de traitement par le laboratoire FH.
+        </div>
+        <div class="workflow-info workflow-info--success"
+          *ngIf="res.validationStatus === 'TERMINEE'">
+          ✅ Mission confirmée ! Vous avez reçu un email de confirmation.
+        </div>
+        <div class="workflow-info workflow-info--error"
+          *ngIf="res.validationStatus === 'REFUSEE_DAC' || res.statut === 'REFUSEE'">
+          ❌ Votre réservation a été refusée. Contactez-nous pour plus d'informations.
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+    <!-- ════════════════════════════════════════════════
+         PROFIL
+         ════════════════════════════════════════════════ -->
+    <div *ngIf="activeTab === 'profil' && userProfile">
+      <div class="card">
+        <h2>👤 Mon Profil</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pFullname">Nom complet</label>
+            <input id="pFullname" name="pFullname" type="text" [(ngModel)]="userProfile.fullname" />
+          </div>
+          <div class="form-group">
+            <label for="pUsername">Nom d'utilisateur</label>
+            <input id="pUsername" name="pUsername" type="text" [(ngModel)]="userProfile.username" disabled />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pEmail">Email</label>
+            <input id="pEmail" name="pEmail" type="email" [(ngModel)]="userProfile.email" disabled />
+          </div>
+          <div class="form-group">
+            <label for="pTel">Téléphone</label>
+            <input id="pTel" name="pTel" type="tel" [(ngModel)]="userProfile.telephone" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pOrg">Organisation</label>
+          <input id="pOrg" name="pOrg" type="text" [(ngModel)]="userProfile.organisation" />
+        </div>
+        <div class="form-group">
+          <label for="pAdr">Adresse</label>
+          <input id="pAdr" name="pAdr" type="text" [(ngModel)]="userProfile.adresse" />
+        </div>
+        <button class="btn-reserve" (click)="updateProfile()">Mettre à jour</button>
+      </div>
+    </div>
+
+  </div>
+</div>

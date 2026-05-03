@@ -1,0 +1,394 @@
+<div class="dac-container">
+
+  <!-- Toast -->
+  <div class="dac-toast-wrap" *ngIf="toast" [class]="'dac-toast dac-toast--' + toast.type">
+    <div class="dac-toast__icon">
+      <span *ngIf="toast.type === 'success'">✔</span>
+      <span *ngIf="toast.type === 'error'">✖</span>
+      <span *ngIf="toast.type === 'warning'">⚠</span>
+    </div>
+    <div class="dac-toast__body">
+      <strong>{{ toast.title }}</strong>
+      <span>{{ toast.message }}</span>
+    </div>
+    <button class="dac-toast__close" (click)="dismissToast()">✖</button>
+  </div>
+
+  <!-- Header -->
+  <header class="main-header">
+    <div class="header-content">
+      <div class="logo-area">
+        <div class="logo-icon">📡</div>
+        <div>
+          <h1>ONT - DAC Dashboard</h1>
+          <p>Gestion des utilisateurs et des réservations</p>
+        </div>
+      </div>
+      <div class="user-area">
+        <div class="user-avatar">A</div>
+        <div class="user-info">
+          <span class="user-name">Administrateur</span>
+          <span class="user-role">DAC</span>
+        </div>
+        <button class="logout-btn" (click)="logout()">
+          <span>🚪</span><span>Déconnexion</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nav Tabs -->
+  <nav class="nav-tabs">
+    <button [class.active]="activeTab === 'dashboard'" (click)="setTab('dashboard')">
+      <span>📊</span> Dashboard
+    </button>
+    <button [class.active]="activeTab === 'users'" (click)="setTab('users')">
+      <span>👥</span> Utilisateurs
+      <span class="badge">{{ users.length }}</span>
+    </button>
+    <button [class.active]="activeTab === 'reservations'" (click)="setTab('reservations')">
+      <span>📅</span> Réservations
+      <span class="badge">{{ reservations.length }}</span>
+    </button>
+  </nav>
+
+  <!-- Loading Bar -->
+  <div class="dac-loading-bar" *ngIf="isLoading">
+    <div class="dac-loading-bar__fill"></div>
+  </div>
+
+  <!-- ══ DASHBOARD ══ -->
+  <div *ngIf="activeTab === 'dashboard'" class="tab-content">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon users">👥</div>
+        <div class="stat-details">
+          <h3>Utilisateurs</h3>
+          <p class="stat-number">{{ stats.totalUsers }}</p>
+          <span class="stat-trend">Total inscrits</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon bookings">📅</div>
+        <div class="stat-details">
+          <h3>Réservations</h3>
+          <p class="stat-number">{{ stats.totalReservations }}</p>
+          <span class="stat-trend">Total commandes</span>
+        </div>
+      </div>
+      <div class="stat-card pending">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-details">
+          <h3>En attente</h3>
+          <p class="stat-number">{{ stats.pendingReservations }}</p>
+          <span class="stat-trend">À valider</span>
+        </div>
+      </div>
+      <div class="stat-card validated">
+        <div class="stat-icon">✅</div>
+        <div class="stat-details">
+          <h3>Validées</h3>
+          <p class="stat-number">{{ stats.validatedReservations }}</p>
+          <span class="stat-trend">Envoyées au LFH</span>
+        </div>
+      </div>
+      <div class="stat-card refused">
+        <div class="stat-icon">❌</div>
+        <div class="stat-details">
+          <h3>Refusées</h3>
+          <p class="stat-number">{{ stats.refusedReservations }}</p>
+          <span class="stat-trend">Rejetées</span>
+        </div>
+      </div>
+      <div class="stat-card revenue">
+        <div class="stat-icon">💰</div>
+        <div class="stat-details">
+          <h3>Revenus</h3>
+          <p class="stat-number">{{ stats.totalRevenue | number }} DT</p>
+          <span class="stat-trend">Total généré</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <h3>Actions rapides</h3>
+      <div class="actions-grid">
+        <button class="action-card" (click)="setTab('users')">
+          <span class="action-icon">➕</span>
+          <div><h4>Ajouter un utilisateur</h4><p>Créer un nouveau compte</p></div>
+        </button>
+        <button class="action-card" (click)="setTab('reservations')">
+          <span class="action-icon">📋</span>
+          <div><h4>Gérer les réservations</h4><p>Valider ou refuser</p></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ USERS ══ -->
+  <div *ngIf="activeTab === 'users'" class="tab-content">
+    <div class="content-header">
+      <h2><span>👥</span> Gestion des utilisateurs</h2>
+      <button class="btn-primary" (click)="openAddUserForm()">
+        <span>+</span> Nouvel utilisateur
+      </button>
+    </div>
+
+    <div class="filters-bar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="searchUser" name="searchUser" type="text"
+          [(ngModel)]="searchUserTerm" (input)="filterUsers()"
+          placeholder="Rechercher par nom, email..." class="search-input">
+      </div>
+      <select id="roleFilter" name="roleFilter"
+        [(ngModel)]="selectedRole" (change)="filterUsers()" class="filter-select">
+        <option value="">Tous les rôles</option>
+        <option *ngFor="let role of roles" [value]="role">{{ getRoleLabel(role) }}</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Utilisateur</th>
+            <th>Email</th>
+            <th>Rôle</th>
+            <th>Organisation</th>
+            <th>Statut</th>
+            <th class="actions-col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of filteredUsers; trackBy: trackById">
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar-small">{{ getInitials(user.fullname) }}</div>
+                <div>
+                  <div class="user-name">{{ user.fullname }}</div>
+                  <div class="user-username">@{{ user.username }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ user.email }}</td>
+            <td>
+              <span [class]="'role-badge ' + getRoleBadgeClass(user.role)">
+                {{ getRoleLabel(user.role) }}
+              </span>
+            </td>
+            <td>{{ user.organisation || '-' }}</td>
+            <td>
+              <button class="status-toggle" [class.active]="user.enabled"
+                (click)="toggleUserStatus(user)">
+                {{ user.enabled ? '🟢 Actif' : '🔴 Inactif' }}
+              </button>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="icon-btn edit"
+                  (click)="openEditUserForm(user)" title="Modifier">✏️</button>
+                <button class="icon-btn delete"
+                  (click)="askDeleteUser(user.id, user.fullname)" title="Supprimer">🗑️</button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredUsers.length === 0">
+            <td colspan="6" class="empty-row">Aucun utilisateur trouvé</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ RESERVATIONS ══ -->
+  <div *ngIf="activeTab === 'reservations'" class="tab-content">
+    <div class="content-header">
+      <h2><span>📅</span> Gestion des réservations</h2>
+    </div>
+
+    <div class="filters-bar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="searchRes" name="searchRes" type="text"
+          [(ngModel)]="searchReservationTerm" (input)="filterReservations()"
+          placeholder="Rechercher par référence, client, service..." class="search-input">
+      </div>
+      <select id="statusFilter" name="statusFilter"
+        [(ngModel)]="selectedStatus" (change)="filterReservations()" class="filter-select">
+        <option value="">Tous les statuts</option>
+        <option *ngFor="let status of statuses" [value]="status">{{ getStatusText(status) }}</option>
+      </select>
+    </div>
+
+    <div class="reservations-grid">
+      <div *ngFor="let res of filteredReservations; trackBy: trackById" class="reservation-card">
+
+        <div class="card-header">
+          <div>
+            <span class="reservation-ref">{{ res.reference }}</span>
+            <span class="reservation-client">{{ res.clientNom }}</span>
+          </div>
+          <div class="card-header__badges">
+            <!-- Statut principal -->
+            <span [class]="'status-badge ' + getStatusClass(res.statut)">
+              {{ getStatusText(res.statut) }}
+            </span>
+            <!-- ✅ Statut workflow LFH -->
+            <span *ngIf="res.validationStatus"
+              [class]="'status-badge status-badge--sm ' + getValidationClass(res.validationStatus)">
+              {{ getValidationText(res.validationStatus) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="info-row">
+            <span class="info-label">📅 Date :</span>
+            <span class="info-value">{{ formatDate(res.dateReservation) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">⏰ Heure :</span>
+            <span class="info-value">{{ res.heureReservation }}</span>
+          </div>
+          <!-- ✅ transmissionNom remplace serviceType -->
+          <div class="info-row">
+            <span class="info-label">🛰️ Service :</span>
+            <span class="info-value">{{ res.transmissionNom || '—' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">📍 Destination :</span>
+            <span class="info-value">{{ res.destination }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">⏱️ Durée :</span>
+            <span class="info-value">{{ (res.dureeHeures * 60) | number:'1.0-0' }} min</span>
+          </div>
+          <div class="info-row highlight">
+            <span class="info-label">💰 Coût :</span>
+            <span class="info-value">{{ res.coutTotal | number:'1.0-2' }} DT</span>
+          </div>
+          <div class="info-row" *ngIf="res.clientOrganisation">
+            <span class="info-label">🏢 Organisation :</span>
+            <span class="info-value">{{ res.clientOrganisation }}</span>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <!-- ✅ Boutons uniquement si EN_ATTENTE (pas encore traitée) -->
+          <ng-container *ngIf="res.statut === 'EN_ATTENTE'">
+            <button class="btn-validate"
+              (click)="updateReservationStatus(res, 'VALIDEE')">
+              ✅ Valider → LFH
+            </button>
+            <button class="btn-refuse"
+              (click)="updateReservationStatus(res, 'REFUSEE')">
+              ❌ Refuser
+            </button>
+          </ng-container>
+
+          <!-- ✅ Info si déjà transmise au LFH -->
+          <span *ngIf="res.validationStatus === 'EN_TRAITEMENT'"
+            class="info-lfh">
+            🔧 En cours au Labo FH
+          </span>
+          <span *ngIf="res.validationStatus === 'TERMINEE'"
+            class="info-lfh info-lfh--done">
+            ✔ Mission terminée
+          </span>
+
+          <button class="btn-delete"
+            (click)="askDeleteReservation(res.id, res.reference)">
+            🗑️ Supprimer
+          </button>
+        </div>
+
+      </div>
+
+      <div *ngIf="filteredReservations.length === 0" class="empty-state">
+        <span>📭</span>
+        <p>Aucune réservation trouvée</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ MODAL Confirm Delete ══ -->
+<div class="dac-modal-overlay" *ngIf="confirmDelete" (click)="confirmDelete = null">
+  <div class="dac-modal dac-modal--sm" (click)="$event.stopPropagation()">
+    <div class="dac-modal__header dac-modal__header--danger">
+      <span>🗑️ Confirmer la suppression</span>
+    </div>
+    <div class="dac-modal__body">
+      <p>Êtes-vous sûr de vouloir supprimer <strong>"{{ confirmDelete.label }}"</strong> ?</p>
+      <p class="dac-modal__warn">Cette action est irréversible.</p>
+    </div>
+    <div class="dac-modal__footer">
+      <button class="btn-secondary" (click)="confirmDelete = null">Annuler</button>
+      <button class="btn-danger" (click)="confirmDeleteAction()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL User Form ══ -->
+<div class="dac-modal-overlay" *ngIf="showUserForm" (click)="cancelForm()">
+  <div class="dac-modal" (click)="$event.stopPropagation()">
+    <div class="dac-modal__header">
+      <span>{{ editingUserId ? '✏️ Modifier' : '➕ Ajouter' }} un utilisateur</span>
+      <button class="dac-modal__close" (click)="cancelForm()">✖</button>
+    </div>
+    <div class="dac-modal__body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="fFullname">Nom complet <span class="required">*</span></label>
+          <input id="fFullname" name="fFullname" type="text"
+            [(ngModel)]="userForm.fullname" placeholder="Jean Dupont" />
+        </div>
+        <div class="form-field">
+          <label for="fUsername">Nom d'utilisateur <span class="required">*</span></label>
+          <input id="fUsername" name="fUsername" type="text"
+            [(ngModel)]="userForm.username" placeholder="jdupont" />
+        </div>
+        <div class="form-field">
+          <label for="fEmail">Email <span class="required">*</span></label>
+          <input id="fEmail" name="fEmail" type="email"
+            [(ngModel)]="userForm.email" placeholder="jean@exemple.com" />
+        </div>
+        <div class="form-field">
+          <label for="fPassword">Mot de passe {{ editingUserId ? '(laisser vide)' : '*' }}</label>
+          <input id="fPassword" name="fPassword" type="password"
+            [(ngModel)]="userForm.password" placeholder="••••••••" />
+        </div>
+        <div class="form-field">
+          <label for="fTel">Téléphone</label>
+          <input id="fTel" name="fTel" type="tel"
+            [(ngModel)]="userForm.telephone" placeholder="+216 XX XXX XXX" />
+        </div>
+        <div class="form-field">
+          <label for="fOrg">Organisation</label>
+          <input id="fOrg" name="fOrg" type="text"
+            [(ngModel)]="userForm.organisation" placeholder="Nom de l'entreprise" />
+        </div>
+        <div class="form-field full-width">
+          <label for="fAdresse">Adresse</label>
+          <input id="fAdresse" name="fAdresse" type="text"
+            [(ngModel)]="userForm.adresse" placeholder="Adresse complète" />
+        </div>
+        <div class="form-field">
+          <label for="fRole">Rôle</label>
+          <select id="fRole" name="fRole" [(ngModel)]="userForm.role">
+            <option *ngFor="let role of roles" [value]="role">{{ getRoleLabel(role) }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="dac-modal__footer">
+      <button class="btn-secondary" (click)="cancelForm()" [disabled]="isLoading">Annuler</button>
+      <button class="btn-primary" (click)="saveUser()" [disabled]="isLoading">
+        <span *ngIf="isLoading" class="btn-spinner"></span>
+        {{ isLoading ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+</div>

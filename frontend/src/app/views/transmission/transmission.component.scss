@@ -1,0 +1,222 @@
+// src/app/views/transmission/transmission.component.scss
+$blue:    #2563eb;
+$blue-d:  #1d4ed8;
+$success: #16a34a;
+$danger:  #dc2626;
+$warning: #d97706;
+$text:    #111827;
+$muted:   #6b7280;
+$border:  #e5e7eb;
+$bg:      #f9fafb;
+$white:   #ffffff;
+$r:       10px;
+$shadow:  0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+$shadow-lg: 0 8px 32px rgba(0,0,0,.16);
+
+// ── Page ──────────────────────────────────────────────────────────────────────
+.tr-page {
+  padding: 28px 32px;
+  min-height: 100vh;
+  background: $bg;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: $text;
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+.tr-toast {
+  position: fixed; top: 20px; right: 24px; z-index: 99999;
+  display: flex; align-items: flex-start; gap: 12px;
+  min-width: 280px; max-width: 400px;
+  padding: 14px 16px; border-radius: $r;
+  background: $white; box-shadow: $shadow-lg;
+  border-left: 4px solid $blue;
+  animation: trSlide .25s ease;
+
+  &--success { border-color: $success; .tr-toast__icon { color: $success; } }
+  &--error   { border-color: $danger;  .tr-toast__icon { color: $danger; } }
+  &--warning { border-color: $warning; .tr-toast__icon { color: $warning; } }
+}
+.tr-toast__icon  { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+.tr-toast__body  {
+  flex: 1; display: flex; flex-direction: column; gap: 2px;
+  strong { font-size: 13px; font-weight: 700; color: $text; }
+  span   { font-size: 12px; color: $muted; }
+}
+.tr-toast__close {
+  background: none; border: none; cursor: pointer; color: $muted; font-size: 12px;
+  &:hover { color: $danger; }
+}
+@keyframes trSlide {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+.tr-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+  &__left { display: flex; align-items: center; gap: 12px; }
+  &__icon { font-size: 32px; line-height: 1; }
+  &__title { margin: 0; font-size: 22px; font-weight: 700; }
+  &__sub { margin: 2px 0 0; font-size: 13px; color: $muted; }
+}
+
+// ── Stat row ──────────────────────────────────────────────────────────────────
+.tr-stat-row {
+  display: flex; gap: 16px; margin-bottom: 20px;
+}
+.tr-stat {
+  background: $white; border-radius: $r; box-shadow: $shadow;
+  padding: 14px 20px; display: flex; flex-direction: column; gap: 2px;
+  border-left: 3px solid $blue;
+  &--filtered { border-color: $warning; }
+  &__value { font-size: 28px; font-weight: 800; color: $text; line-height: 1; }
+  &__label { font-size: 12px; color: $muted; text-transform: uppercase; letter-spacing: .05em; }
+}
+
+// ── Toolbar ───────────────────────────────────────────────────────────────────
+.tr-toolbar { margin-bottom: 14px; }
+.tr-search {
+  position: relative; display: flex; align-items: center; max-width: 420px;
+  &__icon  { position: absolute; left: 12px; font-size: 14px; pointer-events: none; }
+  &__clear { position: absolute; right: 10px; background: none; border: none; cursor: pointer;
+             color: $muted; font-size: 12px; &:hover { color: $danger; } }
+  &__input {
+    width: 100%; padding: 10px 36px 10px 36px;
+    border: 1px solid $border; border-radius: $r;
+    font-size: 14px; color: $text; background: $white; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    &:focus { border-color: $blue; box-shadow: 0 0 0 3px rgba($blue,.12); }
+    &::placeholder { color: $muted; }
+  }
+}
+
+// ── Loading bar ───────────────────────────────────────────────────────────────
+.tr-loading-bar {
+  height: 3px; background: $border; border-radius: 2px;
+  overflow: hidden; margin-bottom: 10px;
+  &__fill { height: 100%; background: $blue; animation: trBar 1.4s ease infinite; }
+}
+@keyframes trBar {
+  0%   { transform: translateX(-100%) scaleX(.3); }
+  50%  { transform: translateX(0%)    scaleX(.8); }
+  100% { transform: translateX(100%)  scaleX(.3); }
+}
+
+// ── Table card ────────────────────────────────────────────────────────────────
+.tr-card { background: $white; border-radius: $r; box-shadow: $shadow; overflow: hidden; }
+.tr-table {
+  width: 100%; border-collapse: collapse; font-size: 14px;
+  thead tr { background: $bg; border-bottom: 2px solid $border; }
+  th {
+    padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .06em; color: $muted; white-space: nowrap;
+  }
+  td { padding: 14px 16px; border-bottom: 1px solid $border; vertical-align: middle; }
+  &__id { color: $muted; font-size: 13px; width: 60px; }
+  &__actions { text-align: right; }
+  .tr-row {
+    transition: background .15s;
+    &:hover { background: #f0f7ff; }
+    &:last-child td { border-bottom: none; }
+  }
+}
+
+// ── Name cell ─────────────────────────────────────────────────────────────────
+.tr-name {
+  display: flex; align-items: center; gap: 10px; font-weight: 500;
+  &__dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: $blue; flex-shrink: 0;
+  }
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+.tr-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.tr-icon-btn {
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid $border;
+  background: $white; cursor: pointer; font-size: 15px;
+  display: flex; align-items: center; justify-content: center; transition: all .15s;
+  &--edit:hover  { background: #eff6ff; border-color: #bfdbfe; }
+  &--delete:hover { background: #fee2e2; border-color: #fecaca; }
+}
+
+// ── Empty ─────────────────────────────────────────────────────────────────────
+.tr-empty {
+  text-align: center; padding: 48px 20px !important;
+  &__icon { font-size: 36px; opacity: .35; margin-bottom: 10px; }
+  color: $muted; font-size: 14px;
+}
+.tr-count { margin-top: 8px; font-size: 13px; color: $muted; text-align: right; }
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+.tr-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600;
+  cursor: pointer; border: 1.5px solid transparent; transition: all .18s;
+  &--primary { background: $blue; color: $white; border-color: $blue;
+    &:hover:not(:disabled) { background: $blue-d; } }
+  &--danger  { background: $danger; color: $white; border-color: $danger;
+    &:hover { background: #b91c1c; } }
+  &--ghost   { background: transparent; color: $muted; border-color: $border;
+    &:hover { background: $bg; color: $text; } }
+  &:disabled { opacity: .55; cursor: not-allowed; }
+}
+
+// ── Spinner ───────────────────────────────────────────────────────────────────
+.tr-spinner {
+  width: 13px; height: 13px; border: 2px solid rgba(255,255,255,.4);
+  border-top-color: $white; border-radius: 50%;
+  animation: trSpin .7s linear infinite; flex-shrink: 0;
+}
+@keyframes trSpin { to { transform: rotate(360deg); } }
+
+// ── Overlay + Modal ───────────────────────────────────────────────────────────
+.tr-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  z-index: 10500; display: flex; align-items: center; justify-content: center;
+  animation: trFade .2s ease;
+}
+@keyframes trFade { from { opacity: 0; } to { opacity: 1; } }
+
+.tr-modal {
+  background: $white; border-radius: 14px; width: 440px; max-width: 95vw;
+  box-shadow: $shadow-lg; animation: trUp .25s ease; overflow: hidden;
+  &--sm { width: 400px; }
+  &__header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 24px; background: $bg; border-bottom: 1px solid $border;
+    font-size: 15px; font-weight: 700; color: $text;
+    &--danger { background: #fff1f2; border-color: #fecaca; color: $danger; }
+  }
+  &__close { background: none; border: none; cursor: pointer; color: $muted; font-size: 13px;
+    border-radius: 4px; padding: 4px; &:hover { background: $border; } }
+  &__body { padding: 24px; }
+  &__warn { color: $danger; font-size: 13px; margin-top: 6px; }
+  &__footer {
+    display: flex; justify-content: flex-end; gap: 10px;
+    padding: 16px 24px; border-top: 1px solid $border; background: $bg;
+  }
+}
+@keyframes trUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── Form ──────────────────────────────────────────────────────────────────────
+.tr-form-group { display: flex; flex-direction: column; gap: 6px; }
+.tr-form-label { font-size: 13px; font-weight: 600; color: $text; }
+.tr-req { color: $danger; margin-left: 2px; }
+.tr-form-input {
+  padding: 11px 14px; border: 1.5px solid $border; border-radius: 8px;
+  font-size: 14px; color: $text; background: $white; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  &:focus { border-color: $blue; box-shadow: 0 0 0 3px rgba($blue,.12); }
+  &::placeholder { color: #d1d5db; }
+}
+
+@media (max-width: 768px) {
+  .tr-page { padding: 16px; }
+  .tr-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .tr-stat-row { flex-direction: column; }
+}

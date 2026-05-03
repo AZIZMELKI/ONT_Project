@@ -1,0 +1,141 @@
+<div class="bg-light dark:bg-transparent min-vh-100 d-flex flex-row align-items-center">
+  <c-container>
+    <c-row class="justify-content-center">
+      <c-col lg="7" md="9" xl="6">
+        <c-card class="mx-4">
+          <c-card-body class="p-4">
+            <form (ngSubmit)="onSubmit()">
+              <h1>Register</h1>
+              <p class="text-body-secondary">Create your account</p>
+              
+              <!-- Messages -->
+              <div *ngIf="errorMessage" class="alert alert-danger mb-3">
+                {{ errorMessage }}
+              </div>
+              <div *ngIf="successMessage" class="alert alert-success mb-3">
+                {{ successMessage }}
+              </div>
+              
+              <!-- Nom complet -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <svg cIcon name="cilUser"></svg>
+                </span>
+                <input 
+                  type="text"
+                  [(ngModel)]="fullname"
+                  name="fullname"
+                  cFormControl 
+                  placeholder="Full name"
+                  required />
+              </c-input-group>
+              
+              <!-- Nom d'utilisateur -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <svg cIcon name="cilUserFollow"></svg>
+                </span>
+                <input 
+                  type="text"
+                  [(ngModel)]="username"
+                  name="username"
+                  cFormControl 
+                  placeholder="Username"
+                  required />
+              </c-input-group>
+              
+              <!-- Email -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>&#64;</span>
+                <input 
+                  type="email"
+                  [(ngModel)]="email"
+                  name="email"
+                  cFormControl 
+                  placeholder="Email"
+                  required />
+              </c-input-group>
+              
+              <!-- Téléphone -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <svg cIcon name="cilPhone"></svg>
+                </span>
+                <input 
+                  type="tel"
+                  [(ngModel)]="telephone"
+                  name="telephone"
+                  cFormControl 
+                  placeholder="Phone (optional)" />
+              </c-input-group>
+              
+              <!-- Organisation -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <svg cIcon name="cilBuilding"></svg>
+                </span>
+                <input 
+                  type="text"
+                  [(ngModel)]="organisation"
+                  name="organisation"
+                  cFormControl 
+                  placeholder="Organization (optional)" />
+              </c-input-group>
+              
+              <!-- Adresse -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <svg cIcon name="cilLocationPin"></svg>
+                </span>
+                <input 
+                  type="text"
+                  [(ngModel)]="adresse"
+                  name="adresse"
+                  cFormControl 
+                  placeholder="Address (optional)" />
+              </c-input-group>
+              
+              <!-- Mot de passe -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <svg cIcon name="cilLockLocked"></svg>
+                </span>
+                <input 
+                  type="password"
+                  [(ngModel)]="password"
+                  name="password"
+                  cFormControl 
+                  placeholder="Password"
+                  required />
+              </c-input-group>
+              
+              <!-- Confirmation mot de passe -->
+              <c-input-group class="mb-4">
+                <span cInputGroupText>
+                  <svg cIcon name="cilLockLocked"></svg>
+                </span>
+                <input 
+                  type="password"
+                  [(ngModel)]="confirmPassword"
+                  name="confirmPassword"
+                  cFormControl 
+                  placeholder="Repeat password"
+                  required />
+              </c-input-group>
+              
+              <div class="d-grid">
+                <button cButton color="success" type="submit" [disabled]="loading">
+                  {{ loading ? 'Creating account...' : 'Create Account' }}
+                </button>
+              </div>
+              
+              <div class="text-center mt-3">
+                <a routerLink="/login" class="text-decoration-none">Already have an account? Login</a>
+              </div>
+            </form>
+          </c-card-body>
+        </c-card>
+      </c-col>
+    </c-row>
+  </c-container>
+</div>

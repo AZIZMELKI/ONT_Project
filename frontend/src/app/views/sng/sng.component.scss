@@ -1,0 +1,497 @@
+// src/app/views/sng/sng.component.scss
+// Tous les sélecteurs de modal utilisent le préfixe "sng-" pour éviter
+// tout conflit avec les classes CoreUI (.modal, .modal-overlay, etc.)
+
+// ── Tokens ──────────────────────────────────────────────────────────────────
+$primary:   #2563eb;
+$primary-d: #1d4ed8;
+$success:   #16a34a;
+$danger:    #dc2626;
+$warning:   #d97706;
+$text:      #111827;
+$text-m:    #6b7280;
+$border:    #e5e7eb;
+$bg:        #f9fafb;
+$white:     #ffffff;
+$radius:    10px;
+$shadow:    0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+$shadow-lg: 0 8px 32px rgba(0,0,0,.18);
+
+// ── Page ────────────────────────────────────────────────────────────────────
+.sng-page {
+  padding: 28px 32px;
+  min-height: 100vh;
+  background: $bg;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: $text;
+  position: relative;
+}
+
+// ── Toast ────────────────────────────────────────────────────────────────────
+.toast-wrap {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 99999;          // au-dessus de tout, y compris CoreUI sidebar
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 300px;
+  max-width: 420px;
+  padding: 14px 16px;
+  border-radius: $radius;
+  background: $white;
+  box-shadow: $shadow-lg;
+  border-left: 4px solid $primary;
+  animation: sng-slideIn .25s ease;
+
+  &.toast--success { border-color: $success; .toast__icon { color: $success; } }
+  &.toast--error   { border-color: $danger;  .toast__icon { color: $danger; } }
+  &.toast--warning { border-color: $warning; .toast__icon { color: $warning; } }
+}
+.toast__icon  { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.toast__body  {
+  flex: 1; display: flex; flex-direction: column; gap: 2px;
+  strong { font-size: 14px; font-weight: 600; color: $text; }
+  span   { font-size: 13px; color: $text-m; }
+}
+.toast__close {
+  background: none; border: none; cursor: pointer;
+  color: $text-m; font-size: 13px; padding: 0; flex-shrink: 0;
+  &:hover { color: $text; }
+}
+
+@keyframes sng-slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+// ── Header ───────────────────────────────────────────────────────────────────
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+
+  &__left { display: flex; align-items: center; gap: 14px; }
+  &__icon { font-size: 36px; line-height: 1; }
+  &__title { margin: 0; font-size: 22px; font-weight: 700; color: $text; }
+  &__sub   { margin: 2px 0 0; font-size: 13px; color: $text-m; }
+}
+
+// ── Stat Grid ────────────────────────────────────────────────────────────────
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: $white;
+  border-radius: $radius;
+  box-shadow: $shadow;
+  padding: 20px 24px;
+  position: relative;
+  overflow: hidden;
+
+  &__value { font-size: 36px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  &__label { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: $text-m; }
+  &__bar   { position: absolute; bottom: 0; left: 0; height: 3px; transition: width .5s ease; border-radius: 0 2px 0 0; }
+
+  &--neutral { .stat-card__value { color: $text; }    .stat-card__bar { background: $primary; } }
+  &--success { .stat-card__value { color: $success; } .stat-card__bar { background: $success; } }
+  &--danger  { .stat-card__value { color: $danger; }  .stat-card__bar { background: $danger; } }
+}
+
+// ── Toolbar ──────────────────────────────────────────────────────────────────
+.toolbar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.search-box {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  &__icon  { position: absolute; left: 12px; font-size: 15px; pointer-events: none; }
+  &__clear {
+    position: absolute; right: 10px; background: none; border: none;
+    cursor: pointer; color: $text-m; font-size: 12px; padding: 2px 4px;
+    &:hover { color: $danger; }
+  }
+  &__input {
+    width: 100%;
+    padding: 10px 36px 10px 38px;
+    border: 1px solid $border;
+    border-radius: $radius;
+    font-size: 14px;
+    background: $white;
+    color: $text;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    &:focus { border-color: $primary; box-shadow: 0 0 0 3px rgba($primary, .12); }
+    &::placeholder { color: $text-m; }
+  }
+}
+
+.select {
+  padding: 10px 14px;
+  border: 1px solid $border;
+  border-radius: $radius;
+  font-size: 14px;
+  background: $white;
+  color: $text;
+  cursor: pointer;
+  outline: none;
+  min-width: 170px;
+  &:focus { border-color: $primary; box-shadow: 0 0 0 3px rgba($primary, .12); }
+}
+
+// ── Loading Bar ───────────────────────────────────────────────────────────────
+.loading-bar {
+  height: 3px;
+  background: $border;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 12px;
+
+  &__fill {
+    height: 100%;
+    background: $primary;
+    border-radius: 2px;
+    animation: loadBar 1.4s ease infinite;
+  }
+}
+@keyframes loadBar {
+  0%   { transform: translateX(-100%) scaleX(.3); }
+  50%  { transform: translateX(0%)    scaleX(.8); }
+  100% { transform: translateX(100%)  scaleX(.3); }
+}
+
+// ── Table ────────────────────────────────────────────────────────────────────
+.table-card {
+  background: $white;
+  border-radius: $radius;
+  box-shadow: $shadow;
+  overflow: hidden;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  thead tr { background: $bg; border-bottom: 2px solid $border; }
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: $text-m;
+    white-space: nowrap;
+  }
+  td { padding: 14px 16px; border-bottom: 1px solid $border; vertical-align: middle; }
+
+  .table-row {
+    transition: background .15s;
+    &:hover { background: #f0f7ff; }
+    &:last-child td { border-bottom: none; }
+  }
+  .col-actions { text-align: right; }
+}
+
+.code-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  background: #eff6ff;
+  color: $primary;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mono { font-family: 'Courier New', monospace; font-size: 13px; color: $text-m; }
+
+// ── Dispo Pill ────────────────────────────────────────────────────────────────
+.dispo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all .2s;
+
+  &__dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  &--on  {
+    background: #dcfce7; color: $success; border-color: #bbf7d0;
+    .dispo-pill__dot { background: $success; }
+    &:hover { background: #bbf7d0; }
+  }
+  &--off {
+    background: #fee2e2; color: $danger; border-color: #fecaca;
+    .dispo-pill__dot { background: $danger; }
+    &:hover { background: #fecaca; }
+  }
+}
+
+// ── Action Buttons ────────────────────────────────────────────────────────────
+.action-group { display: flex; gap: 6px; justify-content: flex-end; }
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid $border;
+  background: $white;
+  cursor: pointer;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
+
+  &--edit:hover   { background: #eff6ff; border-color: #bfdbfe; }
+  &--delete:hover { background: #fee2e2; border-color: #fecaca; }
+}
+
+// ── Empty State ───────────────────────────────────────────────────────────────
+.empty-state {
+  text-align: center;
+  padding: 56px 20px !important;
+  &__icon { font-size: 40px; margin-bottom: 12px; opacity: .4; }
+  &__text { font-size: 16px; font-weight: 600; color: $text-m; }
+  &__sub  { font-size: 13px; color: $text-m; margin-top: 4px; }
+}
+
+.result-count { margin-top: 10px; font-size: 13px; color: $text-m; text-align: right; }
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all .18s;
+
+  &__icon { font-size: 16px; }
+
+  &--primary {
+    background: $primary; color: $white; border-color: $primary;
+    &:hover:not(:disabled) { background: $primary-d; border-color: $primary-d; }
+  }
+  &--danger {
+    background: $danger; color: $white; border-color: $danger;
+    &:hover { background: #b91c1c; }
+  }
+  &--ghost {
+    background: transparent; color: $text-m; border-color: $border;
+    &:hover { background: $bg; color: $text; }
+  }
+  &:disabled { opacity: .55; cursor: not-allowed; }
+
+  &__spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: $white;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    flex-shrink: 0;
+  }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// ── Modal (préfixe sng- pour éviter conflits CoreUI) ─────────────────────────
+.sng-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .55);
+  z-index: 10500;            // CoreUI sidebar = ~1030, on passe au-dessus
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: sng-fadeIn .2s ease;
+}
+
+@keyframes sng-fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.sng-modal {
+  background: $white;
+  border-radius: 14px;
+  width: 560px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: $shadow-lg;
+  animation: sng-slideUp .25s ease;
+
+  &--sm { width: 420px; }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    background: $bg;
+    border-bottom: 1px solid $border;
+    font-size: 16px;
+    font-weight: 700;
+    color: $text;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+
+    &--danger { background: #fff1f2; border-color: #fecaca; color: $danger; }
+  }
+
+  &__close {
+    background: none; border: none; cursor: pointer;
+    font-size: 14px; color: $text-m; padding: 4px; border-radius: 4px;
+    &:hover { background: $border; }
+  }
+
+  &__body {
+    padding: 24px;
+    p { margin: 0 0 8px; font-size: 15px; color: $text; }
+  }
+
+  &__warn { color: $danger !important; font-size: 13px !important; }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid $border;
+    background: $bg;
+    position: sticky;
+    bottom: 0;
+  }
+}
+
+@keyframes sng-slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── Form ─────────────────────────────────────────────────────────────────────
+.sng-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.sng-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.sng-form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: $text;
+  .req { color: $danger; margin-left: 2px; }
+}
+
+.sng-form-input {
+  padding: 10px 12px;
+  border: 1.5px solid $border;
+  border-radius: 8px;
+  font-size: 14px;
+  color: $text;
+  background: $white;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  &:focus {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba($primary, .12);
+  }
+  &::placeholder { color: #d1d5db; }
+}
+
+// ── Toggle checkbox (accessible) ─────────────────────────────────────────────
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+// Cacher le vrai checkbox mais le garder accessible
+.toggle-checkbox {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  border: 0;
+}
+
+.toggle-switch {
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: #d1d5db;
+  position: relative;
+  cursor: pointer;
+  transition: background .2s;
+  flex-shrink: 0;
+
+  &__thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: $white;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    transition: transform .2s;
+  }
+}
+
+// Quand le checkbox est coché → toggle vert
+.toggle-checkbox:checked + .toggle-switch {
+  background: $success;
+  .toggle-switch__thumb { transform: translateX(20px); }
+}
+
+.toggle-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: $text;
+}
+
+// ── Responsive ───────────────────────────────────────────────────────────────
+@media (max-width: 768px) {
+  .sng-page       { padding: 16px; }
+  .stat-grid      { grid-template-columns: 1fr; }
+  .toolbar        { flex-direction: column; }
+  .select         { width: 100%; min-width: unset; }
+  .sng-form-row   { grid-template-columns: 1fr; }
+  .page-header    { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
